@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Package Responsive Test</title>
+    <link rel="stylesheet" href="assets/css/tour-package-responsive.css">
+    <style>
+        /* Basic test styles */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+        }
+        
+        .test-header {
+            background: #007cba;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .test-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .test-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #007cba;
+        }
+        
+        .responsive-demo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .responsive-demo h2 {
+            margin: 0 0 20px 0;
+            font-size: 2.5rem;
+        }
+        
+        .responsive-demo p {
+            font-size: 1.2rem;
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        /* Test responsive elements */
+        .test-hero {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 40px 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .test-hero-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: start;
+        }
+        
+        .test-hero-left {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .test-hero-right {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 100px;
+        }
+        
+        .test-overview {
+            display: flex;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .test-overview-left {
+            flex: 2;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .test-overview-right {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+        
+        .test-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .test-feature {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #007cba;
+        }
+        
+        .test-form-group {
+            margin-bottom: 15px;
+        }
+        
+        .test-form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .test-btn {
+            width: 100%;
+            padding: 14px 20px;
+            background: #007cba;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .test-btn:hover {
+            background: #005a8b;
+        }
+        
+        /* Mobile test elements */
+        .test-mobile-tabs {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .test-tab-item {
+            display: inline-block;
+            padding: 10px 16px;
+            margin: 0 5px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .test-tab-item.active {
+            background: #007cba;
+            color: white;
+        }
+        
+        .test-mobile-overview {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+        
+        .test-mobile-overview h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .test-mobile-features {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .test-mobile-feature {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #007cba;
+        }
+        
+        .test-mobile-form {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        /* Responsive breakpoints */
+        @media (max-width: 991px) {
+            .test-hero-content {
+                grid-template-columns: 1fr 350px;
+                gap: 30px;
+            }
+            
+            .test-overview {
+                gap: 30px;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            .test-hero-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .test-hero-right {
+                position: static;
+                top: auto;
+            }
+            
+            .test-overview {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .test-overview-right {
+                position: static;
+                top: auto;
+            }
+            
+            .test-mobile-tabs {
+                display: block;
+            }
+            
+            .test-mobile-overview {
+                display: block;
+            }
+            
+            .test-overview-left {
+                display: none;
+            }
+            
+            .test-overview-right {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .test-container {
+                padding: 15px;
+            }
+            
+            .test-section {
+                padding: 20px;
+            }
+            
+            .test-hero {
+                padding: 20px 15px;
+            }
+            
+            .test-hero-left,
+            .test-hero-right {
+                padding: 20px;
+            }
+            
+            .test-overview-left,
+            .test-overview-right {
+                padding: 20px;
+            }
+            
+            .test-mobile-overview {
+                padding: 15px;
+            }
+            
+            .test-mobile-form {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .test-container {
+                padding: 10px;
+            }
+            
+            .test-section {
+                padding: 15px;
+            }
+            
+            .test-hero {
+                padding: 15px 10px;
+            }
+            
+            .test-hero-left,
+            .test-hero-right {
+                padding: 15px;
+            }
+            
+            .test-overview-left,
+            .test-overview-right {
+                padding: 15px;
+            }
+            
+            .test-mobile-overview {
+                padding: 12px;
+            }
+            
+            .test-mobile-form {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-header">
+        <h1>Tour Package Responsive Design Test</h1>
+        <p>Resize your browser window to see the responsive design in action</p>
+    </div>
+    
+    <div class="test-container">
+        <!-- Mobile Tabs (Hidden on Desktop) -->
+        <div class="test-mobile-tabs">
+            <a href="#overview" class="test-tab-item active">Overview</a>
+            <a href="#itinerary" class="test-tab-item">Itinerary</a>
+            <a href="#hotels" class="test-tab-item">Hotels</a>
+            <a href="#inclusions" class="test-tab-item">Inclusions</a>
+            <a href="#faq" class="test-tab-item">FAQ</a>
+        </div>
+        
+        <!-- Hero Section -->
+        <div class="test-hero">
+            <div class="test-hero-content">
+                <div class="test-hero-left">
+                    <h2>Amazing Tour Package</h2>
+                    <p>Experience the beauty of nature with our comprehensive tour package. Perfect for adventure seekers and nature lovers.</p>
+                    <div class="test-features">
+                        <div class="test-feature">
+                            <strong>Duration:</strong> 5 Days & 4 Nights
+                        </div>
+                        <div class="test-feature">
+                            <strong>Location:</strong> Mountain Paradise
+                        </div>
+                        <div class="test-feature">
+                            <strong>Difficulty:</strong> Moderate
+                        </div>
+                    </div>
+                </div>
+                <div class="test-hero-right">
+                    <h3>Book Your Adventure</h3>
+                    <p>Starting from</p>
+                    <h2 style="font-size: 2.5rem; color: #007cba; margin: 10px 0;">₹15,999</h2>
+                    <p>Per Person (Double Sharing)</p>
+                    <button class="test-btn">Book Now</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Overview Section -->
+        <div class="test-section">
+            <h2>Package Overview</h2>
+            
+            <!-- Desktop Overview -->
+            <div class="test-overview">
+                <div class="test-overview-left">
+                    <h3>About This Package</h3>
+                    <p>This amazing tour package takes you through some of the most beautiful landscapes in the region. You'll experience breathtaking views, local culture, and unforgettable memories.</p>
+                    
+                    <div class="test-features">
+                        <div class="test-feature">
+                            <strong>Accommodation:</strong> 4-Star Hotels
+                        </div>
+                        <div class="test-feature">
+                            <strong>Meals:</strong> Breakfast, Lunch & Dinner
+                        </div>
+                        <div class="test-feature">
+                            <strong>Transport:</strong> AC Vehicle
+                        </div>
+                        <div class="test-feature">
+                            <strong>Guide:</strong> Professional Tour Guide
+                        </div>
+                    </div>
+                    
+                    <h3>Highlights</h3>
+                    <ul>
+                        <li>Scenic mountain views</li>
+                        <li>Local village visits</li>
+                        <li>Adventure activities</li>
+                        <li>Cultural experiences</li>
+                    </ul>
+                </div>
+                <div class="test-overview-right">
+                    <h3>Request Callback</h3>
+                    <form>
+                        <div class="test-form-group">
+                            <input type="text" class="test-form-control" placeholder="Full Name" required>
+                        </div>
+                        <div class="test-form-group">
+                            <input type="email" class="test-form-control" placeholder="Email Address" required>
+                        </div>
+                        <div class="test-form-group">
+                            <input type="tel" class="test-form-control" placeholder="Phone Number" required>
+                        </div>
+                        <div class="test-form-group">
+                            <select class="test-form-control">
+                                <option value="">Select Travel Date</option>
+                                <option value="within_1_week">Within 1 week</option>
+                                <option value="within_2_weeks">Within 2 weeks</option>
+                                <option value="within_1_month">Within 1 month</option>
+                                <option value="flexible">Flexible</option>
+                            </select>
+                        </div>
+                        <div class="test-form-group">
+                            <textarea class="test-form-control" placeholder="Additional Requirements" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="test-btn">Request Callback</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Mobile Overview (Hidden on Desktop) -->
+            <div class="test-mobile-overview">
+                <h2>Package Overview</h2>
+                <p>This amazing tour package takes you through some of the most beautiful landscapes in the region. You'll experience breathtaking views, local culture, and unforgettable memories.</p>
+                
+                <div class="test-mobile-features">
+                    <div class="test-mobile-feature">
+                        <strong>Accommodation:</strong> 4-Star Hotels
+                    </div>
+                    <div class="test-mobile-feature">
+                        <strong>Meals:</strong> Breakfast, Lunch & Dinner
+                    </div>
+                    <div class="test-mobile-feature">
+                        <strong>Transport:</strong> AC Vehicle
+                    </div>
+                    <div class="test-mobile-feature">
+                        <strong>Guide:</strong> Professional Tour Guide
+                    </div>
+                </div>
+                
+                <h3>Highlights</h3>
+                <ul>
+                    <li>Scenic mountain views</li>
+                    <li>Local village visits</li>
+                    <li>Adventure activities</li>
+                    <li>Cultural experiences</li>
+                </ul>
+                
+                <div class="test-mobile-form">
+                    <h3>Request Callback</h3>
+                    <form>
+                        <div class="test-form-group">
+                            <input type="text" class="test-form-control" placeholder="Full Name" required>
+                        </div>
+                        <div class="test-form-group">
+                            <input type="email" class="test-form-control" placeholder="Email Address" required>
+                        </div>
+                        <div class="test-form-group">
+                            <input type="tel" class="test-form-control" placeholder="Phone Number" required>
+                        </div>
+                        <div class="test-form-group">
+                            <select class="test-form-control">
+                                <option value="">Select Travel Date</option>
+                                <option value="within_1_week">Within 1 week</option>
+                                <option value="within_2_weeks">Within 2 weeks</option>
+                                <option value="within_1_month">Within 1 month</option>
+                                <option value="flexible">Flexible</option>
+                            </select>
+                        </div>
+                        <div class="test-form-group">
+                            <textarea class="test-form-control" placeholder="Additional Requirements" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="test-btn">Request Callback</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Responsive Demo Section -->
+        <div class="responsive-demo">
+            <h2>🎯 Responsive Design Working!</h2>
+            <p>This page automatically adapts to different screen sizes. Try resizing your browser window to see the magic happen!</p>
+        </div>
+        
+        <!-- Test Grid Section -->
+        <div class="test-section">
+            <h2>Responsive Grid Test</h2>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>Feature 1</h3>
+                    <p>This card automatically adjusts its width based on screen size.</p>
+                </div>
+                <div class="test-card">
+                    <h3>Feature 2</h3>
+                    <p>On mobile, cards stack vertically. On desktop, they display in a grid.</p>
+                </div>
+                <div class="test-card">
+                    <h3>Feature 3</h3>
+                    <p>The layout is fully responsive and works on all device sizes.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Breakpoint Information -->
+        <div class="test-section">
+            <h2>Responsive Breakpoints</h2>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>Desktop (1200px+)</h3>
+                    <p>Full layout with sidebar, large images, and optimal spacing.</p>
+                </div>
+                <div class="test-card">
+                    <h3>Tablet (768px - 1199px)</h3>
+                    <p>Adjusted layout with smaller gaps and optimized for touch.</p>
+                </div>
+                <div class="test-card">
+                    <h3>Mobile Large (576px - 767px)</h3>
+                    <p>Single column layout with mobile-optimized forms and navigation.</p>
+                </div>
+                <div class="test-card">
+                    <h3>Mobile Small (320px - 575px)</h3>
+                    <p>Compact layout with minimal padding and optimized for small screens.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Simple responsive test script
+        function updateBreakpointInfo() {
+            const width = window.innerWidth;
+            let breakpoint = '';
+            
+            if (width >= 1200) {
+                breakpoint = 'Desktop (1200px+)';
+            } else if (width >= 768) {
+                breakpoint = 'Tablet (768px - 1199px)';
+            } else if (width >= 576) {
+                breakpoint = 'Mobile Large (576px - 767px)';
+            } else {
+                breakpoint = 'Mobile Small (320px - 575px)';
+            }
+            
+            // Update page title with current breakpoint
+            document.title = `Tour Package Responsive Test - ${breakpoint}`;
+        }
+        
+        // Update on load and resize
+        window.addEventListener('load', updateBreakpointInfo);
+        window.addEventListener('resize', updateBreakpointInfo);
+        
+        // Add some interactivity to tabs
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.test-tab-item');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

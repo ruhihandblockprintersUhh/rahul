@@ -1,0 +1,980 @@
+<?php
+/**
+ * Complete Theme Admin Interface for Tour Packages
+ * Priority over plugin - comprehensive editing interface
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class Kingsland_Theme_Package_Admin {
+    
+    private static $instance = null;
+    
+    public static function get_instance() {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+    
+    private function __construct() {
+        // Force theme admin interface to load with high priority
+        add_action('init', array($this, 'force_theme_admin'), 5);
+        add_action('add_meta_boxes', array($this, 'remove_plugin_meta_boxes'), 1);
+        add_action('add_meta_boxes', array($this, 'add_theme_meta_boxes'), 20);
+        add_action('save_post', array($this, 'save_package_meta'), 10, 2);
+        add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
+        
+        // Ensure CPT is registered properly
+        add_action('init', array($this, 'register_tour_package_cpt'), 1);
+        
+        error_log('🎯 KINGSLAND: Theme Package Admin Controller loaded');
+    }
+    
+    /**
+     * Force theme admin interface to take priority
+     */
+    public function force_theme_admin() {
+        // Remove plugin meta box hooks if they exist
+        if (function_exists('kingsland_add_tour_package_meta_boxes')) {
+            remove_action('add_meta_boxes', 'kingsland_add_tour_package_meta_boxes');
+            error_log('🚫 KINGSLAND: Removed plugin meta boxes - theme takes priority');
+        }
+        
+        // Force classic editor for better admin experience
+        add_filter('use_block_editor_for_post_type', array($this, 'disable_gutenberg'), 10, 2);
+        add_filter('use_block_editor_for_post', array($this, 'disable_gutenberg_for_post'), 10, 2);
+    }
+    
+    /**
+     * Remove plugin meta boxes if they exist
+     */
+    public function remove_plugin_meta_boxes() {
+        // DISABLED: Let plugin handle all admin functionality
+        // Plugin already has complete overview and highlights support
+        // remove_meta_box('tour_package_details', 'tour_package', 'normal');
+        // remove_meta_box('tour_package_gallery', 'tour_package', 'normal');
+        // remove_meta_box('tour_package_advanced', 'tour_package', 'normal');
+        
+        error_log('✅ KINGSLAND: Plugin meta boxes allowed - theme admin disabled');
+    }
+    
+    /**
+     * Register or ensure tour_package CPT exists
+     */
+    public function register_tour_package_cpt() {
+        if (!post_type_exists('tour_package')) {
+            $args = array(
+                'labels' => array(
+                    'name' => __('Tour Packages', 'kingsland-holiday'),
+                    'singular_name' => __('Tour Package', 'kingsland-holiday'),
+                    'add_new' => __('Add New Package', 'kingsland-holiday'),
+                    'add_new_item' => __('Add New Tour Package', 'kingsland-holiday'),
+                    'edit_item' => __('Edit Tour Package', 'kingsland-holiday'),
+                    'new_item' => __('New Tour Package', 'kingsland-holiday'),
+                    'view_item' => __('View Tour Package', 'kingsland-holiday'),
+                    'search_items' => __('Search Tour Packages', 'kingsland-holiday'),
+                    'not_found' => __('No tour packages found', 'kingsland-holiday'),
+                    'not_found_in_trash' => __('No tour packages found in trash', 'kingsland-holiday'),
+                ),
+                'public' => true,
+                'publicly_queryable' => true,
+                'show_ui' => true,
+                'show_in_menu' => true,
+                'query_var' => true,
+                'rewrite' => array('slug' => 'packages'),
+                'capability_type' => 'post',
+                'has_archive' => true,
+                'hierarchical' => false,
+                'menu_position' => 5,
+                'menu_icon' => 'dashicons-location-alt',
+                'supports' => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
+                'show_in_rest' => false, // Disable for classic editor
+            );
+            
+            register_post_type('tour_package', $args);
+            error_log('✅ KINGSLAND: Tour Package CPT registered by theme');
+        }
+    }
+    
+    /**
+     * Add comprehensive theme meta boxes
+     */
+    public function add_theme_meta_boxes() {
+        // DISABLED: Let plugin handle all admin functionality
+        // Plugin already has complete overview and highlights support
+        /*
+        // Main package details
+        add_meta_box(
+            'kingsland_package_details',
+            __('📦 Package Details', 'kingsland-holiday'),
+            array($this, 'render_package_details_meta_box'),
+            'tour_package',
+            'normal',
+            'high'
+        );
+        
+        // Gallery management
+        add_meta_box(
+            'kingsland_package_gallery',
+            __('🖼️ Gallery & Images', 'kingsland-holiday'),
+            array($this, 'render_gallery_meta_box'),
+            'tour_package',
+            'normal',
+            'high'
+        );
+        
+        // Itinerary builder
+        add_meta_box(
+            'kingsland_package_itinerary',
+            __('🗓️ Itinerary Builder', 'kingsland-holiday'),
+            array($this, 'render_itinerary_meta_box'),
+            'tour_package',
+            'normal',
+            'default'
+        );
+        
+        // Inclusions & Exclusions
+        add_meta_box(
+            'kingsland_package_inclusions',
+            __('✅ Inclusions & Exclusions', 'kingsland-holiday'),
+            array($this, 'render_inclusions_meta_box'),
+            'tour_package',
+            'normal',
+            'default'
+        );
+        
+        // Hotel information
+        add_meta_box(
+            'kingsland_package_hotels',
+            __('🏨 Hotel Information', 'kingsland-holiday'),
+            array($this, 'render_hotels_meta_box'),
+            'tour_package',
+            'side',
+            'default'
+        );
+        
+        // Offers & Promotions
+        add_meta_box(
+            'kingsland_package_offers',
+            __('🎯 Special Offers', 'kingsland-holiday'),
+            array($this, 'render_offers_meta_box'),
+            'tour_package',
+            'side',
+            'default'
+        );
+        */
+        
+        error_log('✅ KINGSLAND: Theme meta boxes disabled - using plugin admin');
+    }
+    
+    /**
+     * Main package details meta box
+     */
+    public function render_package_details_meta_box($post) {
+        wp_nonce_field('kingsland_package_meta', 'kingsland_package_nonce');
+        
+        // Get current values
+        $trip_location = get_post_meta($post->ID, 'trip_location', true);
+        $duration = get_post_meta($post->ID, 'duration', true);
+        $price = get_post_meta($post->ID, 'price', true);
+        $old_price = get_post_meta($post->ID, 'old_price', true);
+        $hotel_info = get_post_meta($post->ID, 'hotel_info', true);
+        $rating = get_post_meta($post->ID, 'rating', true);
+        $destinations_covered = get_post_meta($post->ID, 'destinations_covered', true);
+        $accommodation = get_post_meta($post->ID, 'accommodation', true);
+        
+        ?>
+        <div class="kingsland-admin-container">
+            <style>
+                .kingsland-admin-container {
+                    max-width: 100%;
+                    padding: 20px 0;
+                }
+                .kingsland-field-group {
+                    margin-bottom: 20px;
+                    padding: 15px;
+                    border: 1px solid #ddd;
+                    background: #f9f9f9;
+                    border-radius: 5px;
+                }
+                .kingsland-field-row {
+                    display: flex;
+                    gap: 20px;
+                    margin-bottom: 15px;
+                    align-items: center;
+                }
+                .kingsland-field {
+                    flex: 1;
+                }
+                .kingsland-field label {
+                    display: block;
+                    font-weight: bold;
+                    margin-bottom: 5px;
+                    color: #333;
+                }
+                .kingsland-field input,
+                .kingsland-field textarea,
+                .kingsland-field select {
+                    width: 100%;
+                    padding: 8px 12px;
+                    border: 1px solid #ccc;
+                    border-radius: 4px;
+                    font-size: 14px;
+                }
+                .kingsland-field textarea {
+                    height: 80px;
+                    resize: vertical;
+                }
+                .kingsland-help-text {
+                    font-size: 12px;
+                    color: #666;
+                    margin-top: 5px;
+                }
+                .kingsland-price-group {
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    padding: 20px;
+                    border-radius: 8px;
+                    margin-bottom: 20px;
+                }
+                .kingsland-price-group label {
+                    color: white !important;
+                }
+            </style>
+            
+            <div class="kingsland-price-group">
+                <h3 style="margin-top: 0; color: white;">💰 Pricing Information</h3>
+                <div class="kingsland-field-row">
+                    <div class="kingsland-field">
+                        <label for="price"><?php _e('Current Price (₹)', 'kingsland-holiday'); ?></label>
+                        <input type="number" id="price" name="price" value="<?php echo esc_attr($price); ?>" min="0" step="1">
+                        <div class="kingsland-help-text">Main package price in Indian Rupees</div>
+                    </div>
+                    <div class="kingsland-field">
+                        <label for="old_price"><?php _e('Original Price (₹)', 'kingsland-holiday'); ?></label>
+                        <input type="number" id="old_price" name="old_price" value="<?php echo esc_attr($old_price); ?>" min="0" step="1">
+                        <div class="kingsland-help-text">Strike-through price (optional)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="kingsland-field-group">
+                <h3 style="margin-top: 0;">📍 Location & Duration</h3>
+                <div class="kingsland-field-row">
+                    <div class="kingsland-field">
+                        <label for="trip_location"><?php _e('Trip Location', 'kingsland-holiday'); ?></label>
+                        <input type="text" id="trip_location" name="trip_location" value="<?php echo esc_attr($trip_location); ?>" placeholder="e.g., Darjeeling, West Bengal">
+                        <div class="kingsland-help-text">Main destination or location</div>
+                    </div>
+                    <div class="kingsland-field">
+                        <label for="duration"><?php _e('Duration', 'kingsland-holiday'); ?></label>
+                        <input type="text" id="duration" name="duration" value="<?php echo esc_attr($duration); ?>" placeholder="e.g., 5 Days 4 Nights">
+                        <div class="kingsland-help-text">Package duration</div>
+                    </div>
+                </div>
+                
+                <div class="kingsland-field">
+                    <label for="destinations_covered"><?php _e('Destinations Covered', 'kingsland-holiday'); ?></label>
+                    <textarea id="destinations_covered" name="destinations_covered" placeholder="List all destinations covered in this package..."><?php echo esc_textarea($destinations_covered); ?></textarea>
+                    <div class="kingsland-help-text">Detailed list of all places covered in the tour</div>
+                </div>
+            </div>
+            
+            <div class="kingsland-field-group">
+                <h3 style="margin-top: 0;">🏨 Accommodation & Ratings</h3>
+                <div class="kingsland-field-row">
+                    <div class="kingsland-field">
+                        <label for="accommodation"><?php _e('Accommodation Type', 'kingsland-holiday'); ?></label>
+                        <select id="accommodation" name="accommodation">
+                            <option value=""><?php _e('Select accommodation type', 'kingsland-holiday'); ?></option>
+                            <option value="budget" <?php selected($accommodation, 'budget'); ?>><?php _e('Budget Hotels', 'kingsland-holiday'); ?></option>
+                            <option value="standard" <?php selected($accommodation, 'standard'); ?>><?php _e('Standard Hotels', 'kingsland-holiday'); ?></option>
+                            <option value="deluxe" <?php selected($accommodation, 'deluxe'); ?>><?php _e('Deluxe Hotels', 'kingsland-holiday'); ?></option>
+                            <option value="luxury" <?php selected($accommodation, 'luxury'); ?>><?php _e('Luxury Hotels', 'kingsland-holiday'); ?></option>
+                            <option value="resort" <?php selected($accommodation, 'resort'); ?>><?php _e('Resort', 'kingsland-holiday'); ?></option>
+                        </select>
+                    </div>
+                    <div class="kingsland-field">
+                        <label for="rating"><?php _e('Package Rating', 'kingsland-holiday'); ?></label>
+                        <select id="rating" name="rating">
+                            <option value=""><?php _e('Select rating', 'kingsland-holiday'); ?></option>
+                            <?php for ($i = 1; $i <= 5; $i++): ?>
+                                <option value="<?php echo $i; ?>" <?php selected($rating, $i); ?>><?php echo $i; ?> Star<?php echo $i > 1 ? 's' : ''; ?></option>
+                            <?php endfor; ?>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="kingsland-field">
+                    <label for="hotel_info"><?php _e('Hotel Information', 'kingsland-holiday'); ?></label>
+                    <textarea id="hotel_info" name="hotel_info" placeholder="Detailed hotel information..."><?php echo esc_textarea($hotel_info); ?></textarea>
+                    <div class="kingsland-help-text">Detailed information about hotels and accommodation</div>
+                </div>
+            </div>
+            
+            <div style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 4px; margin-top: 20px;">
+                <strong>✅ Theme Admin Interface Active</strong><br>
+                This is the theme's native admin interface. All data will be compatible with both theme and plugin.
+            </div>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Gallery meta box
+     */
+    public function render_gallery_meta_box($post) {
+        $gallery_images = get_post_meta($post->ID, 'gallery', true);
+        $slideshow_images = get_post_meta($post->ID, 'slideshow_images', true);
+        
+        ?>
+        <div class="kingsland-gallery-container">
+            <style>
+                .kingsland-gallery-container {
+                    padding: 15px 0;
+                }
+                .gallery-upload-area {
+                    border: 2px dashed #ccc;
+                    padding: 30px;
+                    text-align: center;
+                    margin-bottom: 20px;
+                    border-radius: 8px;
+                    background: #fafafa;
+                }
+                .gallery-preview {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                    gap: 15px;
+                    margin-top: 20px;
+                }
+                .gallery-item {
+                    position: relative;
+                    border: 1px solid #ddd;
+                    border-radius: 8px;
+                    overflow: hidden;
+                    background: white;
+                }
+                .gallery-item img {
+                    width: 100%;
+                    height: 120px;
+                    object-fit: cover;
+                    display: block;
+                }
+                .gallery-remove {
+                    position: absolute;
+                    top: 5px;
+                    right: 5px;
+                    background: #dc3545;
+                    color: white;
+                    border: none;
+                    border-radius: 50%;
+                    width: 25px;
+                    height: 25px;
+                    cursor: pointer;
+                    font-size: 12px;
+                }
+            </style>
+            
+            <div class="gallery-upload-area">
+                <h3>📸 Package Gallery</h3>
+                <p>Upload images to showcase your tour package</p>
+                <button type="button" class="button button-primary" id="upload-gallery-btn">
+                    <?php _e('Upload Images', 'kingsland-holiday'); ?>
+                </button>
+                <input type="hidden" id="gallery_images" name="gallery_images" value="<?php echo esc_attr(is_array($gallery_images) ? implode(',', $gallery_images) : $gallery_images); ?>">
+            </div>
+            
+            <div id="gallery-preview" class="gallery-preview">
+                <!-- Gallery images will be displayed here -->
+            </div>
+            
+            <script>
+            jQuery(document).ready(function($) {
+                var mediaUploader;
+                var galleryImages = $('#gallery_images').val() ? $('#gallery_images').val().split(',') : [];
+                
+                // Display existing gallery
+                updateGalleryPreview();
+                
+                $('#upload-gallery-btn').click(function(e) {
+                    e.preventDefault();
+                    
+                    if (mediaUploader) {
+                        mediaUploader.open();
+                        return;
+                    }
+                    
+                    mediaUploader = wp.media({
+                        title: 'Select Gallery Images',
+                        button: {
+                            text: 'Add to Gallery'
+                        },
+                        multiple: true
+                    });
+                    
+                    mediaUploader.on('select', function() {
+                        var attachments = mediaUploader.state().get('selection').toJSON();
+                        
+                        attachments.forEach(function(attachment) {
+                            if (galleryImages.indexOf(attachment.id.toString()) === -1) {
+                                galleryImages.push(attachment.id.toString());
+                            }
+                        });
+                        
+                        $('#gallery_images').val(galleryImages.join(','));
+                        updateGalleryPreview();
+                    });
+                    
+                    mediaUploader.open();
+                });
+                
+                function updateGalleryPreview() {
+                    var preview = $('#gallery-preview');
+                    preview.empty();
+                    
+                    if (galleryImages.length === 0) {
+                        preview.html('<p style="text-align: center; color: #666; grid-column: 1 / -1;">No images uploaded yet.</p>');
+                        return;
+                    }
+                    
+                    galleryImages.forEach(function(imageId, index) {
+                        if (imageId) {
+                            wp.media.attachment(imageId).fetch().then(function(data) {
+                                var imageUrl = data.sizes && data.sizes.thumbnail ? data.sizes.thumbnail.url : data.url;
+                                var imageHtml = '<div class="gallery-item" data-id="' + imageId + '">' +
+                                    '<img src="' + imageUrl + '" alt="Gallery Image">' +
+                                    '<button type="button" class="gallery-remove" onclick="removeGalleryImage(' + imageId + ')">×</button>' +
+                                    '</div>';
+                                preview.append(imageHtml);
+                            });
+                        }
+                    });
+                }
+                
+                window.removeGalleryImage = function(imageId) {
+                    galleryImages = galleryImages.filter(function(id) {
+                        return id !== imageId.toString();
+                    });
+                    $('#gallery_images').val(galleryImages.join(','));
+                    updateGalleryPreview();
+                };
+            });
+            </script>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Itinerary meta box
+     */
+    public function render_itinerary_meta_box($post) {
+        $itinerary = get_post_meta($post->ID, 'itinerary', true);
+        $itinerary = is_array($itinerary) ? $itinerary : array();
+        
+        ?>
+        <div class="kingsland-itinerary-container">
+            <style>
+                .itinerary-day {
+                    border: 1px solid #ddd;
+                    margin-bottom: 15px;
+                    border-radius: 8px;
+                    background: #fff;
+                }
+                .itinerary-day-header {
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    padding: 15px;
+                    border-radius: 8px 8px 0 0;
+                    cursor: pointer;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
+                .itinerary-day-content {
+                    padding: 20px;
+                    display: none;
+                }
+                .itinerary-day.active .itinerary-day-content {
+                    display: block;
+                }
+                .add-day-btn {
+                    background: #28a745;
+                    color: white;
+                    border: none;
+                    padding: 12px 20px;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    margin-bottom: 20px;
+                }
+                .remove-day-btn {
+                    background: #dc3545;
+                    color: white;
+                    border: none;
+                    padding: 5px 10px;
+                    border-radius: 3px;
+                    cursor: pointer;
+                    font-size: 12px;
+                }
+            </style>
+            
+            <h3>🗓️ Day-wise Itinerary</h3>
+            <button type="button" class="add-day-btn" onclick="addItineraryDay()">+ Add Day</button>
+            
+            <div id="itinerary-container">
+                <?php if (empty($itinerary)): ?>
+                    <p style="color: #666; text-align: center; padding: 20px;">No itinerary added yet. Click "Add Day" to start building your itinerary.</p>
+                <?php else: ?>
+                    <?php foreach ($itinerary as $day_num => $day_data): ?>
+                        <div class="itinerary-day" data-day="<?php echo $day_num; ?>">
+                            <div class="itinerary-day-header" onclick="toggleDay(this)">
+                                <span>Day <?php echo $day_num; ?>: <?php echo esc_html($day_data['title'] ?? 'Untitled'); ?></span>
+                                <button type="button" class="remove-day-btn" onclick="removeDay(<?php echo $day_num; ?>)">Remove</button>
+                            </div>
+                            <div class="itinerary-day-content">
+                                <div style="margin-bottom: 15px;">
+                                    <label><strong>Day Title:</strong></label>
+                                    <input type="text" name="itinerary[<?php echo $day_num; ?>][title]" value="<?php echo esc_attr($day_data['title'] ?? ''); ?>" style="width: 100%; padding: 8px;">
+                                </div>
+                                <div>
+                                    <label><strong>Day Activities:</strong></label>
+                                    <textarea name="itinerary[<?php echo $day_num; ?>][description]" rows="4" style="width: 100%; padding: 8px;"><?php echo esc_textarea($day_data['description'] ?? ''); ?></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+            
+            <script>
+            var dayCounter = <?php echo empty($itinerary) ? 1 : max(array_keys($itinerary)) + 1; ?>;
+            
+            function addItineraryDay() {
+                var container = document.getElementById('itinerary-container');
+                var emptyMessage = container.querySelector('p');
+                if (emptyMessage) {
+                    emptyMessage.remove();
+                }
+                
+                var dayHtml = '<div class="itinerary-day active" data-day="' + dayCounter + '">' +
+                    '<div class="itinerary-day-header" onclick="toggleDay(this)">' +
+                        '<span>Day ' + dayCounter + ': New Day</span>' +
+                        '<button type="button" class="remove-day-btn" onclick="removeDay(' + dayCounter + ')">Remove</button>' +
+                    '</div>' +
+                    '<div class="itinerary-day-content">' +
+                        '<div style="margin-bottom: 15px;">' +
+                            '<label><strong>Day Title:</strong></label>' +
+                            '<input type="text" name="itinerary[' + dayCounter + '][title]" value="" style="width: 100%; padding: 8px;" onchange="updateDayTitle(this, ' + dayCounter + ')">' +
+                        '</div>' +
+                        '<div>' +
+                            '<label><strong>Day Activities:</strong></label>' +
+                            '<textarea name="itinerary[' + dayCounter + '][description]" rows="4" style="width: 100%; padding: 8px;"></textarea>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+                
+                container.insertAdjacentHTML('beforeend', dayHtml);
+                dayCounter++;
+            }
+            
+            function removeDay(dayNum) {
+                if (confirm('Are you sure you want to remove this day?')) {
+                    var dayElement = document.querySelector('[data-day="' + dayNum + '"]');
+                    dayElement.remove();
+                }
+            }
+            
+            function toggleDay(header) {
+                var dayElement = header.parentElement;
+                dayElement.classList.toggle('active');
+            }
+            
+            function updateDayTitle(input, dayNum) {
+                var header = document.querySelector('[data-day="' + dayNum + '"] .itinerary-day-header span');
+                header.textContent = 'Day ' + dayNum + ': ' + (input.value || 'Untitled');
+            }
+            </script>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Inclusions & Exclusions meta box
+     */
+    public function render_inclusions_meta_box($post) {
+        $inclusions = get_post_meta($post->ID, 'inclusions', true);
+        $exclusions = get_post_meta($post->ID, 'exclusions', true);
+        $highlights = get_post_meta($post->ID, 'highlights', true);
+        
+        $inclusions = is_array($inclusions) ? $inclusions : array();
+        $exclusions = is_array($exclusions) ? $exclusions : array();
+        $highlights = is_array($highlights) ? $highlights : array();
+        
+        ?>
+        <div class="kingsland-inclusions-container">
+            <style>
+                .inclusion-section {
+                    margin-bottom: 30px;
+                    padding: 20px;
+                    border: 1px solid #ddd;
+                    border-radius: 8px;
+                    background: #fafafa;
+                }
+                .inclusion-list {
+                    margin-bottom: 15px;
+                }
+                .inclusion-item {
+                    display: flex;
+                    margin-bottom: 10px;
+                    align-items: center;
+                }
+                .inclusion-item input {
+                    flex: 1;
+                    padding: 8px;
+                    border: 1px solid #ccc;
+                    border-radius: 4px;
+                }
+                .inclusion-item button {
+                    margin-left: 10px;
+                    background: #dc3545;
+                    color: white;
+                    border: none;
+                    padding: 8px 12px;
+                    border-radius: 4px;
+                    cursor: pointer;
+                }
+                .add-item-btn {
+                    background: #28a745;
+                    color: white;
+                    border: none;
+                    padding: 10px 15px;
+                    border-radius: 4px;
+                    cursor: pointer;
+                }
+            </style>
+            
+            <!-- Highlights Section -->
+            <div class="inclusion-section">
+                <h3>⭐ Package Highlights</h3>
+                <div id="highlights-list" class="inclusion-list">
+                    <?php foreach ($highlights as $index => $highlight): ?>
+                        <div class="inclusion-item">
+                            <input type="text" name="highlights[]" value="<?php echo esc_attr($highlight); ?>" placeholder="Enter package highlight...">
+                            <button type="button" onclick="removeItem(this)">Remove</button>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" class="add-item-btn" onclick="addHighlight()">+ Add Highlight</button>
+            </div>
+            
+            <!-- Inclusions Section -->
+            <div class="inclusion-section">
+                <h3>✅ What's Included</h3>
+                <div id="inclusions-list" class="inclusion-list">
+                    <?php foreach ($inclusions as $index => $inclusion): ?>
+                        <div class="inclusion-item">
+                            <input type="text" name="inclusions[]" value="<?php echo esc_attr($inclusion); ?>" placeholder="Enter what's included...">
+                            <button type="button" onclick="removeItem(this)">Remove</button>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" class="add-item-btn" onclick="addInclusion()">+ Add Inclusion</button>
+            </div>
+            
+            <!-- Exclusions Section -->
+            <div class="inclusion-section">
+                <h3>❌ What's Not Included</h3>
+                <div id="exclusions-list" class="inclusion-list">
+                    <?php foreach ($exclusions as $index => $exclusion): ?>
+                        <div class="inclusion-item">
+                            <input type="text" name="exclusions[]" value="<?php echo esc_attr($exclusion); ?>" placeholder="Enter what's not included...">
+                            <button type="button" onclick="removeItem(this)">Remove</button>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" class="add-item-btn" onclick="addExclusion()">+ Add Exclusion</button>
+            </div>
+            
+            <script>
+            function addHighlight() {
+                addItemToList('highlights-list', 'highlights[]', 'Enter package highlight...');
+            }
+            
+            function addInclusion() {
+                addItemToList('inclusions-list', 'inclusions[]', 'Enter what\'s included...');
+            }
+            
+            function addExclusion() {
+                addItemToList('exclusions-list', 'exclusions[]', 'Enter what\'s not included...');
+            }
+            
+            function addItemToList(listId, inputName, placeholder) {
+                var list = document.getElementById(listId);
+                var itemHtml = '<div class="inclusion-item">' +
+                    '<input type="text" name="' + inputName + '" value="" placeholder="' + placeholder + '">' +
+                    '<button type="button" onclick="removeItem(this)">Remove</button>' +
+                '</div>';
+                list.insertAdjacentHTML('beforeend', itemHtml);
+            }
+            
+            function removeItem(button) {
+                button.parentElement.remove();
+            }
+            </script>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Hotels meta box
+     */
+    public function render_hotels_meta_box($post) {
+        $hotel_star = get_post_meta($post->ID, 'hotel_star', true);
+        $stay_info = get_post_meta($post->ID, 'stay_info', true);
+        
+        ?>
+        <div class="kingsland-hotels-container">
+            <style>
+                .hotel-field {
+                    margin-bottom: 15px;
+                }
+                .hotel-field label {
+                    display: block;
+                    font-weight: bold;
+                    margin-bottom: 5px;
+                }
+                .hotel-field input, .hotel-field textarea, .hotel-field select {
+                    width: 100%;
+                    padding: 8px;
+                    border: 1px solid #ccc;
+                    border-radius: 4px;
+                }
+                .hotel-field textarea {
+                    height: 100px;
+                    resize: vertical;
+                }
+                .star-rating {
+                    display: flex;
+                    gap: 5px;
+                    margin-bottom: 15px;
+                }
+                .star-rating input[type="radio"] {
+                    display: none;
+                }
+                .star-rating label {
+                    font-size: 20px;
+                    color: #ddd;
+                    cursor: pointer;
+                    transition: color 0.2s;
+                }
+                .star-rating input[type="radio"]:checked ~ label,
+                .star-rating label:hover {
+                    color: #ffd700;
+                }
+            </style>
+            
+            <div class="hotel-field">
+                <label><?php _e('Hotel Star Rating', 'kingsland-holiday'); ?></label>
+                <div class="star-rating">
+                    <?php for ($i = 5; $i >= 1; $i--): ?>
+                        <input type="radio" id="star<?php echo $i; ?>" name="hotel_star" value="<?php echo $i; ?>" <?php checked($hotel_star, $i); ?>>
+                        <label for="star<?php echo $i; ?>">⭐</label>
+                    <?php endfor; ?>
+                </div>
+            </div>
+            
+            <div class="hotel-field">
+                <label for="stay_info"><?php _e('Stay Information', 'kingsland-holiday'); ?></label>
+                <textarea id="stay_info" name="stay_info" placeholder="Detailed information about accommodation, amenities, check-in/check-out times, etc."><?php echo esc_textarea($stay_info); ?></textarea>
+            </div>
+            
+            <div style="background: #e3f2fd; padding: 10px; border-radius: 4px; font-size: 12px; color: #1565c0;">
+                <strong>💡 Tip:</strong> Provide detailed hotel information to help customers make informed decisions.
+            </div>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Offers meta box
+     */
+    public function render_offers_meta_box($post) {
+        $discount = get_post_meta($post->ID, 'discount', true);
+        $deal = get_post_meta($post->ID, 'deal', true);
+        
+        ?>
+        <div class="kingsland-offers-container">
+            <style>
+                .offer-field {
+                    margin-bottom: 15px;
+                }
+                .offer-field label {
+                    display: block;
+                    font-weight: bold;
+                    margin-bottom: 5px;
+                    color: #d63384;
+                }
+                .offer-field input, .offer-field textarea {
+                    width: 100%;
+                    padding: 8px;
+                    border: 1px solid #f48fb1;
+                    border-radius: 4px;
+                    background: #fce4ec;
+                }
+                .offer-preview {
+                    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+                    color: white;
+                    padding: 15px;
+                    border-radius: 8px;
+                    margin-top: 15px;
+                    text-align: center;
+                }
+            </style>
+            
+            <div class="offer-field">
+                <label for="discount"><?php _e('Discount Percentage', 'kingsland-holiday'); ?></label>
+                <input type="number" id="discount" name="discount" value="<?php echo esc_attr($discount); ?>" min="0" max="100" placeholder="e.g., 25">
+            </div>
+            
+            <div class="offer-field">
+                <label for="deal"><?php _e('Special Deal Text', 'kingsland-holiday'); ?></label>
+                <textarea id="deal" name="deal" rows="3" placeholder="e.g., Early Bird Offer, Limited Time Deal, etc."><?php echo esc_textarea($deal); ?></textarea>
+            </div>
+            
+            <?php if ($discount || $deal): ?>
+                <div class="offer-preview">
+                    <h4 style="margin: 0 0 10px 0;">🎯 Offer Preview</h4>
+                    <?php if ($discount): ?>
+                        <div style="font-size: 24px; font-weight: bold;"><?php echo $discount; ?>% OFF</div>
+                    <?php endif; ?>
+                    <?php if ($deal): ?>
+                        <div style="margin-top: 10px;"><?php echo esc_html($deal); ?></div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Save all package meta data
+     */
+    public function save_package_meta($post_id, $post) {
+        // Verify nonce
+        if (!isset($_POST['kingsland_package_nonce']) || !wp_verify_nonce($_POST['kingsland_package_nonce'], 'kingsland_package_meta')) {
+            return;
+        }
+        
+        // Check if user has permission to edit
+        if (!current_user_can('edit_post', $post_id)) {
+            return;
+        }
+        
+        // Skip autosaves
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+            return;
+        }
+        
+        // Only save for tour_package post type
+        if ($post->post_type !== 'tour_package') {
+            return;
+        }
+        
+        // Save all meta fields
+        $meta_fields = array(
+            'trip_location', 'duration', 'price', 'old_price', 'hotel_info', 'rating',
+            'destinations_covered', 'accommodation', 'hotel_star', 'stay_info',
+            'discount', 'deal', 'gallery_images'
+        );
+        
+        foreach ($meta_fields as $field) {
+            if (isset($_POST[$field])) {
+                update_post_meta($post_id, $field, sanitize_text_field($_POST[$field]));
+            }
+        }
+        
+        // Save arrays
+        if (isset($_POST['highlights'])) {
+            $highlights = array_filter(array_map('sanitize_text_field', $_POST['highlights']));
+            update_post_meta($post_id, 'highlights', $highlights);
+        }
+        
+        if (isset($_POST['inclusions'])) {
+            $inclusions = array_filter(array_map('sanitize_text_field', $_POST['inclusions']));
+            update_post_meta($post_id, 'inclusions', $inclusions);
+        }
+        
+        if (isset($_POST['exclusions'])) {
+            $exclusions = array_filter(array_map('sanitize_text_field', $_POST['exclusions']));
+            update_post_meta($post_id, 'exclusions', $exclusions);
+        }
+        
+        if (isset($_POST['itinerary'])) {
+            $itinerary = array();
+            foreach ($_POST['itinerary'] as $day => $day_data) {
+                $itinerary[$day] = array(
+                    'title' => sanitize_text_field($day_data['title']),
+                    'description' => sanitize_textarea_field($day_data['description'])
+                );
+            }
+            update_post_meta($post_id, 'itinerary', $itinerary);
+        }
+        
+        // Save gallery images
+        if (isset($_POST['gallery_images'])) {
+            $gallery_ids = explode(',', $_POST['gallery_images']);
+            $gallery_ids = array_filter(array_map('intval', $gallery_ids));
+            update_post_meta($post_id, 'gallery', $gallery_ids);
+        }
+        
+        error_log('✅ KINGSLAND: Package meta saved for post ' . $post_id);
+    }
+    
+    /**
+     * Enqueue admin assets
+     */
+    public function enqueue_admin_assets($hook) {
+        global $post_type;
+        
+        if ($post_type === 'tour_package') {
+            wp_enqueue_media();
+            wp_enqueue_script('jquery-ui-sortable');
+            
+            // Add custom admin CSS
+            wp_add_inline_style('wp-admin', '
+                .kingsland-admin-container * {
+                    box-sizing: border-box;
+                }
+                .kingsland-field-group h3 {
+                    color: #333;
+                    border-bottom: 2px solid #667eea;
+                    padding-bottom: 5px;
+                }
+            ');
+        }
+    }
+    
+    /**
+     * Disable Gutenberg for tour packages
+     */
+    public function disable_gutenberg($is_enabled, $post_type) {
+        if ($post_type === 'tour_package') {
+            return false;
+        }
+        return $is_enabled;
+    }
+    
+    public function disable_gutenberg_for_post($is_enabled, $post) {
+        if ($post && $post->post_type === 'tour_package') {
+            return false;
+        }
+        return $is_enabled;
+    }
+}
+
+// Initialize the theme admin
+if (is_admin()) {
+    Kingsland_Theme_Package_Admin::get_instance();
+}
