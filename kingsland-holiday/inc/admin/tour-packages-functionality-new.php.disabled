@@ -1,0 +1,267 @@
+<?php
+/**
+ * Tour Packages Functionality - CLEAN PLUGIN COMPATIBLE VERSION
+ * Enhanced admin functionality for Tour Packages CPT with plugin compatibility
+ * 
+ * @package Kingsland_Holiday
+ * @version 3.0.0 - Complete Plugin Compatibility
+ * @author Jitendra Ghodela
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Prevent double loading
+if (defined('KINGSLAND_TOUR_FUNCTIONALITY_LOADED')) {
+    return;
+}
+define('KINGSLAND_TOUR_FUNCTIONALITY_LOADED', true);
+
+/**
+ * Plugin Compatibility Check - Prevent conflicts with kingsland-tour-packages plugin
+ */
+function kingsland_is_plugin_active() {
+    // Check if is_plugin_active function is available
+    if (!function_exists('is_plugin_active')) {
+        include_once(ABSPATH . 'wp-admin/includes/plugin.php');
+    }
+    
+    // Check if the plugin is active first
+    if (function_exists('is_plugin_active') && is_plugin_active('kingsland-tour-packages/kingsland-tour-packages.php')) {
+        return true;
+    }
+    
+    // Check if plugin functions already exist (most reliable for late loading)
+    if (function_exists('kingsland_register_settings') || 
+        function_exists('kingsland_get_whatsapp_number') ||
+        function_exists('kingsland_render_settings_page') ||
+        class_exists('Kingsland_Tour_Packages_Plugin')) {
+        return true;
+    }
+    
+    // Check if plugin directory exists and is active
+    if (defined('WP_PLUGIN_DIR') && file_exists(WP_PLUGIN_DIR . '/kingsland-tour-packages/kingsland-tour-packages.php')) {
+        // Get active plugins
+        $active_plugins = get_option('active_plugins', array());
+        if (is_array($active_plugins) && in_array('kingsland-tour-packages/kingsland-tour-packages.php', $active_plugins)) {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
+/**
+ * Load functionality based on plugin status
+ */
+function kingsland_load_theme_functionality() {
+    // Double-check for plugin at init time
+    if (kingsland_is_plugin_active()) {
+        // Log that we're deferring to the plugin
+        error_log('🔌 KINGSLAND: Plugin detected - theme functionality will defer to plugin');
+        
+        // Only load the offers meta box
+        kingsland_load_offers_only();
+        return;
+    }
+    
+    // Plugin not active, load full theme functionality
+    kingsland_load_full_theme_functionality();
+}
+add_action('init', 'kingsland_load_theme_functionality', 15); // Load after plugins
+
+/**
+ * Load only offers functionality when plugin is active
+ */
+function kingsland_load_offers_only() {
+    add_action('add_meta_boxes', 'kingsland_theme_add_offers_meta_box');
+    add_action('save_post', 'kingsland_theme_save_package_offers');
+}
+
+/**
+ * Add offers meta box
+ */
+function kingsland_theme_add_offers_meta_box() {
+    add_meta_box(
+        'tour_package_offers',
+        __('Package Offers & Promotional Banners', 'kingsland-holiday'),
+        'kingsland_theme_tour_package_offers_callback',
+        'tour_package',
+        'normal',
+        'default'
+    );
+}
+
+/**
+ * Offers meta box callback
+ */
+function kingsland_theme_tour_package_offers_callback($post) {
+    wp_nonce_field('kingsland_tour_package_offers', 'kingsland_tour_package_offers_nonce');
+    
+    // Get existing values
+    $offer_banner_img = get_post_meta($post->ID, 'offer_banner_img', true);
+    $package_offers = get_post_meta($post->ID, 'package_offers', true);
+    if (!is_array($package_offers)) {
+        $package_offers = array();
+    }
+    
+    // Include the full offers interface
+    if (file_exists(get_template_directory() . '/template-parts/admin/package-offers-meta-box.php')) {
+        include_once(get_template_directory() . '/template-parts/admin/package-offers-meta-box.php');
+    } else {
+        echo '<p>Offers interface template not found.</p>';
+    }
+}
+
+/**
+ * Save offers data
+ */
+function kingsland_theme_save_package_offers($post_id) {
+    // Verify nonce
+    if (!isset($_POST['kingsland_tour_package_offers_nonce']) || 
+        !wp_verify_nonce($_POST['kingsland_tour_package_offers_nonce'], 'kingsland_tour_package_offers')) {
+        return;
+    }
+
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    // Only handle offers data
+    if (get_post_type($post_id) !== 'tour_package') {
+        return;
+    }
+
+    // Save offer banner image
+    if (isset($_POST['offer_banner_img'])) {
+        $offer_banner_img = esc_url_raw($_POST['offer_banner_img']);
+        if (!empty($offer_banner_img)) {
+            update_post_meta($post_id, 'offer_banner_img', $offer_banner_img);
+        } else {
+            delete_post_meta($post_id, 'offer_banner_img');
+        }
+    }
+    
+    // Save package offers
+    if (isset($_POST['package_offers']) && is_array($_POST['package_offers'])) {
+        $package_offers = array();
+        
+        foreach ($_POST['package_offers'] as $offer_data) {
+            if (is_array($offer_data) && !empty($offer_data['title'])) {
+                $cleaned_offer = array(
+                    'title' => sanitize_text_field($offer_data['title']),
+                    'description' => sanitize_textarea_field($offer_data['description']),
+                    'discount' => intval($offer_data['discount']),
+                    'type' => sanitize_text_field($offer_data['type']),
+                    'valid_from' => sanitize_text_field($offer_data['valid_from']),
+                    'valid_until' => sanitize_text_field($offer_data['valid_until']),
+                    'active' => isset($offer_data['active']) ? '1' : '0'
+                );
+                $package_offers[] = $cleaned_offer;
+            }
+        }
+        
+        if (!empty($package_offers)) {
+            update_post_meta($post_id, 'package_offers', $package_offers);
+        } else {
+            delete_post_meta($post_id, 'package_offers');
+        }
+    } else {
+        delete_post_meta($post_id, 'package_offers');
+    }
+}
+
+/**
+ * Load full theme functionality when plugin is not active
+ */
+function kingsland_load_full_theme_functionality() {
+    // Register all the hooks for full functionality
+    add_action('init', 'kingsland_theme_register_tour_packages');
+    add_action('add_meta_boxes', 'kingsland_theme_add_tour_package_meta_boxes');
+    add_action('save_post', 'kingsland_theme_save_tour_package_meta');
+    add_filter('use_block_editor_for_post', 'kingsland_use_classic_editor_for_tour_packages', 10, 2);
+    add_filter('use_block_editor_for_post_type', 'kingsland_disable_gutenberg_for_tour_packages', 10, 2);
+    
+    // Add offers functionality
+    kingsland_load_offers_only();
+}
+
+/**
+ * Placeholder for theme functionality (will be loaded from original file if needed)
+ */
+function kingsland_theme_register_tour_packages() {
+    // Only register if plugin is not active and post type doesn't exist
+    if (post_type_exists('tour_package')) {
+        return;
+    }
+    
+    // Minimal registration - plugin will handle full registration
+    $args = array(
+        'public' => true,
+        'label'  => 'Tour Packages',
+        'supports' => array('title', 'editor', 'thumbnail'),
+        'menu_icon' => 'dashicons-location-alt',
+    );
+    register_post_type('tour_package', $args);
+}
+
+/**
+ * Placeholder meta boxes function
+ */
+function kingsland_theme_add_tour_package_meta_boxes() {
+    // Minimal meta boxes - plugin will handle full functionality
+    if (kingsland_is_plugin_active()) {
+        return; // Plugin handles this
+    }
+    
+    // Add basic meta box if plugin not active
+    add_meta_box(
+        'tour_package_basic',
+        __('Basic Package Info', 'kingsland-holiday'),
+        'kingsland_basic_meta_box_callback',
+        'tour_package'
+    );
+}
+
+/**
+ * Basic meta box callback
+ */
+function kingsland_basic_meta_box_callback($post) {
+    echo '<p>Install and activate the Kingsland Tour Packages plugin for full functionality.</p>';
+}
+
+/**
+ * Placeholder save function
+ */
+function kingsland_theme_save_tour_package_meta($post_id) {
+    // Basic save functionality - plugin handles full saves
+    if (kingsland_is_plugin_active()) {
+        return; // Plugin handles this
+    }
+    // Minimal save logic here if needed
+}
+
+/**
+ * Force classic editor for tour packages
+ */
+function kingsland_use_classic_editor_for_tour_packages($use_block_editor, $post_type) {
+    if ($post_type === 'tour_package') {
+        return false;
+    }
+    return $use_block_editor;
+}
+
+/**
+ * Additional filter to ensure classic editor for tour packages  
+ */
+function kingsland_disable_gutenberg_for_tour_packages($is_enabled, $post_type) {
+    if ($post_type === 'tour_package') {
+        return false;
+    }
+    return $is_enabled;
+}

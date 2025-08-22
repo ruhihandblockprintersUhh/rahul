@@ -1,0 +1,1415 @@
+/* ===========================================
+   TOUR PACKAGE RESPONSIVE DESIGN
+   Comprehensive responsive styles for tour package pages
+   =========================================== */
+
+/* Base responsive container */
+.kingscss-package-hero-section {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Ensure proper box-sizing for all elements */
+.kingscss-package-hero-section *,
+.kingscss-overview-container *,
+.kingscss-itinerary-section * {
+    box-sizing: border-box;
+}
+
+/* ===========================================
+   HERO SECTION RESPONSIVE LAYOUT
+   =========================================== */
+
+/* Large Desktop (1440px+) */
+@media (min-width: 1440px) {
+    .kingscss-hero-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        grid-template-columns: 1fr 450px;
+        gap: 50px;
+        padding: 0 60px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 35px;
+        font-size: 16px;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.8rem;
+        line-height: 1.2;
+    }
+    
+    .kingscss-price-main {
+        font-size: 3rem;
+        line-height: 1.1;
+    }
+    
+    .kingscss-overview-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 60px;
+        grid-template-columns: 2.5fr 1fr;
+        gap: 60px;
+    }
+}
+
+/* Standard Desktop (1200px-1439px) */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    .kingscss-hero-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        grid-template-columns: 1fr 400px;
+        gap: 40px;
+        padding: 0 40px;
+    }
+    
+    .kingscss-overview-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 40px;
+        grid-template-columns: 2.3fr 1fr;
+        gap: 50px;
+    }
+}
+
+/* Medium Desktop (992px-1199px) */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .kingscss-hero-container {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 0 30px;
+        grid-template-columns: 1fr 380px;
+        gap: 35px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 28px;
+        font-size: 15px;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.5rem;
+        line-height: 1.3;
+    }
+    
+    .kingscss-price-main {
+        font-size: 2.5rem;
+        line-height: 1.1;
+    }
+    
+    .kingscss-overview-container {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 0 30px;
+        grid-template-columns: 2.2fr 1fr;
+        gap: 40px;
+    }
+}
+
+/* ===========================================
+   TABLET RESPONSIVE LAYOUT
+   =========================================== */
+
+/* Tablet Landscape (768px-991px) */
+@media (min-width: 768px) and (max-width: 991px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 60vh;
+        padding: 20px;
+    }
+    
+    .kingscss-hero-container {
+        height: auto;
+        min-height: 50vh;
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 0 25px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+        width: 100%;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        position: static;
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 25px;
+        margin-top: 0;
+        width: 100%;
+        max-width: 500px;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.6rem;
+        text-align: center;
+        line-height: 1.3;
+    }
+    
+    .kingscss-package-subtitle {
+        text-align: center;
+        font-size: 15px;
+    }
+    
+    .kingscss-price-section {
+        text-align: center;
+    }
+    
+    .kingscss-price-main {
+        text-align: center;
+        font-size: 2.3rem;
+    }
+    
+    .kingscss-price-details {
+        justify-content: center;
+        gap: 20px;
+    }
+    
+    .kingscss-price-note {
+        text-align: center;
+        font-size: 14px;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .kingscss-icon-item {
+        width: 50px;
+        height: 50px;
+        font-size: 18px;
+    }
+    
+    .kingscss-whatsapp-btn {
+        width: 100%;
+        text-align: center;
+        padding: 16px 24px;
+        font-size: 16px;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        padding: 0 25px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-right {
+        order: -1;
+        position: static;
+        top: auto;
+        max-height: none;
+        width: 100%;
+    }
+    
+    .kingscss-callback-form {
+        max-width: 600px;
+        margin: 0 auto;
+        width: 100%;
+    }
+    
+    .kingscss-overview-left {
+        padding: 30px;
+        border-radius: 16px;
+    }
+    
+    .kingscss-overview-title {
+        font-size: 2rem;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 15px;
+        border-radius: 10px;
+        text-align: left;
+    }
+    
+    .kingscss-overview-feature span {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-highlights-section h3 {
+        font-size: 1.5rem;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .kingscss-highlights-list {
+        gap: 12px;
+    }
+    
+    .kingscss-highlight-item {
+        padding: 12px;
+        border-radius: 8px;
+    }
+    
+    .kingscss-highlight-item span {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+}
+
+/* Tablet Portrait (600px-767px) */
+@media (min-width: 600px) and (max-width: 767px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 55vh;
+        padding: 15px;
+    }
+    
+    .kingscss-hero-container {
+        height: auto;
+        min-height: 45vh;
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 0 20px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+        width: 100%;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 22px;
+        margin-top: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.5rem;
+        text-align: center;
+        line-height: 1.3;
+    }
+    
+    .kingscss-package-subtitle {
+        text-align: center;
+        font-size: 14px;
+    }
+    
+    .kingscss-price-main {
+        text-align: center;
+        font-size: 2.2rem;
+    }
+    
+    .kingscss-price-details {
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .kingscss-price-note {
+        text-align: center;
+        font-size: 13px;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .kingscss-icon-item {
+        width: 45px;
+        height: 45px;
+        font-size: 16px;
+    }
+    
+    .kingscss-whatsapp-btn {
+        width: 100%;
+        text-align: center;
+        padding: 14px 20px;
+        font-size: 15px;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 0 20px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-left {
+        padding: 25px;
+        border-radius: 14px;
+    }
+    
+    .kingscss-overview-title {
+        font-size: 1.8rem;
+        text-align: center;
+        margin-bottom: 18px;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 12px;
+        border-radius: 8px;
+        text-align: left;
+    }
+    
+    .kingscss-overview-feature span {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-highlights-section h3 {
+        font-size: 1.4rem;
+        text-align: center;
+        margin-bottom: 18px;
+    }
+    
+    .kingscss-highlights-list {
+        gap: 10px;
+    }
+    
+    .kingscss-highlight-item {
+        padding: 10px;
+        border-radius: 8px;
+    }
+    
+    .kingscss-highlight-item span {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+}
+
+/* ===========================================
+   MOBILE RESPONSIVE LAYOUT
+   =========================================== */
+
+/* Mobile Large (480px-599px) */
+@media (min-width: 480px) and (max-width: 599px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 50vh;
+        padding: 10px;
+    }
+    
+    .kingscss-hero-container {
+        height: auto;
+        min-height: 40vh;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 0 15px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+        width: 100%;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-breadcrumb {
+        margin-bottom: 15px;
+        text-align: center;
+    }
+    
+    .kingscss-hero-breadcrumb a {
+        font-size: 13px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 6px;
+        display: inline-block;
+    }
+    
+    .kingscss-hero-image-container {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 250px;
+        width: 100%;
+        object-fit: cover;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 20px;
+        margin-top: 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.4rem;
+        text-align: center;
+        margin: 12px 0 8px 0;
+        line-height: 1.3;
+    }
+    
+    .kingscss-package-subtitle {
+        font-size: 14px;
+        text-align: center;
+        line-height: 1.4;
+    }
+    
+    .kingscss-price-main {
+        font-size: 2rem;
+        text-align: center;
+        line-height: 1.1;
+    }
+    
+    .kingscss-price-details {
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .kingscss-price-note {
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin: 20px 0;
+    }
+    
+    .kingscss-icon-item {
+        width: 45px;
+        height: 45px;
+        font-size: 16px;
+        border-radius: 50%;
+        background: rgba(0, 124, 186, 0.1);
+        border: 2px solid rgba(0, 124, 186, 0.2);
+    }
+    
+    .kingscss-whatsapp-btn {
+        width: 100%;
+        text-align: center;
+        padding: 14px 20px;
+        font-size: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 0 15px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-left {
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .kingscss-overview-title {
+        font-size: 1.6rem;
+        text-align: center;
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin: 20px 0;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 12px;
+        border-radius: 8px;
+        text-align: left;
+        background: rgba(0, 124, 186, 0.05);
+        border: 1px solid rgba(0, 124, 186, 0.1);
+    }
+    
+    .kingscss-overview-feature span {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-highlights-section h3 {
+        font-size: 1.3rem;
+        text-align: center;
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-highlights-list {
+        gap: 10px;
+        margin: 15px 0;
+    }
+    
+    .kingscss-highlight-item {
+        padding: 10px;
+        border-radius: 8px;
+        background: rgba(46, 204, 113, 0.05);
+        border: 1px solid rgba(46, 204, 113, 0.1);
+    }
+    
+    .kingscss-highlight-item span {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+}
+
+/* Mobile Medium (375px-479px) */
+@media (min-width: 375px) and (max-width: 479px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 45vh;
+        padding: 8px;
+    }
+    
+    .kingscss-hero-container {
+        height: auto;
+        min-height: 35vh;
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 0 12px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+        width: 100%;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-breadcrumb {
+        margin-bottom: 12px;
+        text-align: center;
+    }
+    
+    .kingscss-hero-breadcrumb a {
+        font-size: 12px;
+        padding: 6px 10px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 5px;
+        display: inline-block;
+    }
+    
+    .kingscss-hero-image-container {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 200px;
+        width: 100%;
+        object-fit: cover;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 18px;
+        margin-top: 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 8px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.3rem;
+        text-align: center;
+        margin: 10px 0 6px 0;
+        line-height: 1.3;
+    }
+    
+    .kingscss-package-subtitle {
+        font-size: 13px;
+        text-align: center;
+        line-height: 1.4;
+    }
+    
+    .kingscss-price-main {
+        font-size: 1.8rem;
+        text-align: center;
+        line-height: 1.1;
+    }
+    
+    .kingscss-price-details {
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .kingscss-price-note {
+        text-align: center;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 18px 0;
+    }
+    
+    .kingscss-icon-item {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+        border-radius: 50%;
+        background: rgba(0, 124, 186, 0.1);
+        border: 2px solid rgba(0, 124, 186, 0.2);
+    }
+    
+    .kingscss-whatsapp-btn {
+        width: 100%;
+        text-align: center;
+        padding: 12px 18px;
+        font-size: 14px;
+        border-radius: 7px;
+        margin-top: 12px;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 0 12px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-left {
+        padding: 18px;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .kingscss-overview-title {
+        font-size: 1.5rem;
+        text-align: center;
+        margin-bottom: 12px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 18px 0;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 10px;
+        border-radius: 7px;
+        text-align: left;
+        background: rgba(0, 124, 186, 0.05);
+        border: 1px solid rgba(0, 124, 186, 0.1);
+    }
+    
+    .kingscss-overview-feature span {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-highlights-section h3 {
+        font-size: 1.2rem;
+        text-align: center;
+        margin-bottom: 12px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-highlights-list {
+        gap: 8px;
+        margin: 12px 0;
+    }
+    
+    .kingscss-highlight-item {
+        padding: 8px;
+        border-radius: 7px;
+        background: rgba(46, 204, 113, 0.05);
+        border: 1px solid rgba(46, 204, 113, 0.1);
+    }
+    
+    .kingscss-highlight-item span {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+}
+
+/* Mobile Small (320px-374px) */
+@media (min-width: 320px) and (max-width: 374px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 40vh;
+        padding: 6px;
+    }
+    
+    .kingscss-hero-container {
+        height: auto;
+        min-height: 30vh;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 0 10px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+        width: 100%;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-breadcrumb {
+        margin-bottom: 10px;
+        text-align: center;
+    }
+    
+    .kingscss-hero-breadcrumb a {
+        font-size: 11px;
+        padding: 5px 8px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 4px;
+        display: inline-block;
+    }
+    
+    .kingscss-hero-image-container {
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 180px;
+        width: 100%;
+        object-fit: cover;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 15px;
+        margin-top: 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 6px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.2rem;
+        text-align: center;
+        margin: 8px 0 5px 0;
+        line-height: 1.3;
+    }
+    
+    .kingscss-package-subtitle {
+        font-size: 12px;
+        text-align: center;
+        line-height: 1.4;
+    }
+    
+    .kingscss-price-main {
+        font-size: 1.6rem;
+        text-align: center;
+        line-height: 1.1;
+    }
+    
+    .kingscss-price-details {
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .kingscss-price-note {
+        text-align: center;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+    }
+    
+    .kingscss-icon-item {
+        width: 35px;
+        height: 35px;
+        font-size: 13px;
+        border-radius: 50%;
+        background: rgba(0, 124, 186, 0.1);
+        border: 2px solid rgba(0, 124, 186, 0.2);
+    }
+    
+    .kingscss-whatsapp-btn {
+        width: 100%;
+        text-align: center;
+        padding: 10px 16px;
+        font-size: 13px;
+        border-radius: 6px;
+        margin-top: 10px;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 0 10px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-left {
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+    
+    .kingscss-overview-title {
+        font-size: 1.4rem;
+        text-align: center;
+        margin-bottom: 10px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin: 15px 0;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 8px;
+        border-radius: 6px;
+        text-align: left;
+        background: rgba(0, 124, 186, 0.05);
+        border: 1px solid rgba(0, 124, 186, 0.1);
+    }
+    
+    .kingscss-overview-feature span {
+        font-size: 10px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-highlights-section h3 {
+        font-size: 1.1rem;
+        text-align: center;
+        margin-bottom: 10px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-highlights-list {
+        gap: 6px;
+        margin: 10px 0;
+    }
+    
+    .kingscss-highlight-item {
+        padding: 6px;
+        border-radius: 6px;
+        background: rgba(46, 204, 113, 0.05);
+        border: 1px solid rgba(46, 204, 113, 0.1);
+    }
+    
+    .kingscss-highlight-item span {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+}
+
+/* Ultra Small Mobile (below 320px) */
+@media (max-width: 319px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 35vh;
+        padding: 5px;
+    }
+    
+    .kingscss-hero-container {
+        height: auto;
+        min-height: 25vh;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 0 8px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+        width: 100%;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-breadcrumb {
+        margin-bottom: 8px;
+        text-align: center;
+    }
+    
+    .kingscss-hero-breadcrumb a {
+        font-size: 10px;
+        padding: 4px 6px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 3px;
+        display: inline-block;
+    }
+    
+    .kingscss-hero-image-container {
+        border-radius: 5px;
+        overflow: hidden;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 160px;
+        width: 100%;
+        object-fit: cover;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 12px;
+        margin-top: 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 5px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.1rem;
+        text-align: center;
+        margin: 6px 0 4px 0;
+        line-height: 1.3;
+    }
+    
+    .kingscss-package-subtitle {
+        font-size: 11px;
+        text-align: center;
+        line-height: 1.4;
+    }
+    
+    .kingscss-price-main {
+        font-size: 1.4rem;
+        text-align: center;
+        line-height: 1.1;
+    }
+    
+    .kingscss-price-details {
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .kingscss-price-note {
+        text-align: center;
+        font-size: 10px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+    }
+    
+    .kingscss-icon-item {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+        border-radius: 50%;
+        background: rgba(0, 124, 186, 0.1);
+        border: 2px solid rgba(0, 124, 186, 0.2);
+    }
+    
+    .kingscss-whatsapp-btn {
+        width: 100%;
+        text-align: center;
+        padding: 8px 14px;
+        font-size: 12px;
+        border-radius: 5px;
+        margin-top: 8px;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 0 8px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-left {
+        padding: 12px;
+        border-radius: 5px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    
+    .kingscss-overview-title {
+        font-size: 1.3rem;
+        text-align: center;
+        margin-bottom: 8px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        margin: 12px 0;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 6px;
+        border-radius: 5px;
+        text-align: left;
+        background: rgba(0, 124, 186, 0.05);
+        border: 1px solid rgba(0, 124, 186, 0.1);
+    }
+    
+    .kingscss-overview-feature span {
+        font-size: 9px;
+        line-height: 1.4;
+    }
+    
+    .kingscss-highlights-section h3 {
+        font-size: 1rem;
+        text-align: center;
+        margin-bottom: 8px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-highlights-list {
+        gap: 5px;
+        margin: 8px 0;
+    }
+    
+    .kingscss-highlight-item {
+        padding: 5px;
+        border-radius: 5px;
+        background: rgba(46, 204, 113, 0.05);
+        border: 1px solid rgba(46, 204, 113, 0.1);
+    }
+    
+    .kingscss-highlight-item span {
+        font-size: 10px;
+        line-height: 1.4;
+    }
+}
+
+/* ===========================================
+   LANDSCAPE ORIENTATION FIXES
+   =========================================== */
+
+@media (max-width: 768px) and (orientation: landscape) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 40vh;
+    }
+    
+    .kingscss-hero-container {
+        height: auto;
+        min-height: 30vh;
+        grid-template-columns: 1fr 300px;
+        gap: 20px;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        position: static;
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 18px;
+        margin-top: 0;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr 300px;
+        gap: 20px;
+    }
+    
+    .kingscss-overview-right {
+        order: 2;
+        position: static;
+        top: auto;
+        max-height: none;
+    }
+}
+
+/* ===========================================
+   ACCESSIBILITY & TOUCH OPTIMIZATIONS
+   =========================================== */
+
+/* Touch Device Optimizations */
+@media (pointer: coarse) {
+    .kingscss-icon-item,
+    .kingscss-whatsapp-btn,
+    .kingscss-callback-btn,
+    .kingscss-tab-item {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .kingscss-hero-breadcrumb a {
+        min-height: 44px;
+        min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Focus Management for Keyboard Navigation */
+.kingscss-hero-booking-card:focus-within,
+.kingscss-overview-left:focus-within,
+.kingscss-icon-item:focus,
+.kingscss-whatsapp-btn:focus {
+    outline: 2px solid #007cba;
+    outline-offset: 2px;
+}
+
+/* High DPI Display Optimizations */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .kingscss-hero-image-container img,
+    .kingscss-hero-main-image {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .kingscss-package-hero-section {
+        height: auto;
+        page-break-inside: avoid;
+    }
+    
+    .kingscss-hero-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .kingscss-hero-right {
+        position: static;
+        order: 2;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .kingscss-overview-right {
+        position: static;
+        order: -1;
+    }
+}
+
+/* Accessibility Improvements */
+@media (prefers-reduced-motion: reduce) {
+    .kingscss-package-hero-section::after,
+    .kingscss-hero-image-container,
+    .kingscss-hero-booking-card,
+    .kingscss-overview-left,
+    .kingscss-icon-item {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    .kingscss-package-hero-section {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    }
+    
+    .kingscss-hero-booking-card {
+        background: #2d2d2d;
+        color: #ffffff;
+        border: 1px solid #404040;
+    }
+    
+    .kingscss-overview-left {
+        background: #2d2d2d;
+        color: #ffffff;
+        border: 1px solid #404040;
+    }
+    
+    .kingscss-overview-feature {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .kingscss-highlight-item {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+}
+
+/* ===========================================
+   MOBILE NAVIGATION TABS
+   =========================================== */
+
+@media (max-width: 768px) {
+    .kingscss-mob-tab-sticky {
+        display: block !important;
+        position: sticky;
+        top: 70px;
+        z-index: 1001;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .kingscss-mobile-tabs {
+        display: flex !important;
+        padding: 10px 15px;
+        gap: 8px;
+        justify-content: flex-start;
+        min-height: 60px;
+        align-items: center;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .kingscss-tab-item {
+        display: inline-flex !important;
+        padding: 10px 16px;
+        font-size: 13px;
+        min-width: auto;
+        border-radius: 20px;
+        flex-shrink: 0;
+        scroll-snap-align: center;
+        white-space: nowrap;
+        text-decoration: none;
+        color: #666;
+        background: transparent;
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+    
+    .kingscss-tab-item.active {
+        background: #007cba;
+        color: white;
+        border-color: #007cba;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(0, 124, 186, 0.3);
+        transform: translateY(-1px) scale(1.02);
+    }
+    
+    .kingscss-tab-item:hover {
+        background: #f3f4f6;
+        border-color: #d1d5db;
+    }
+    
+    .kingscss-tab-item.active:hover {
+        background: #005a8b;
+        border-color: #005a8b;
+    }
+}
+
+/* ===========================================
+   SECTION SPACING & SCROLL MARGINS
+   =========================================== */
+
+.kingscss-overview-section,
+.kingscss-itinerary-section,
+.hotelKings,
+.section-container,
+.kingscss-faq-container {
+    scroll-margin-top: 140px;
+}
+
+/* ===========================================
+   FINAL MOBILE OVERRIDES
+   =========================================== */
+
+@media (max-width: 768px) {
+    .kingscss-hero-right {
+        position: static !important;
+        top: auto !important;
+        max-height: none !important;
+    }
+    
+    .kingscss-overview-right {
+        position: static !important;
+        top: auto !important;
+        max-height: none !important;
+        order: -1;
+    }
+    
+    /* Ensure all content is visible on all devices */
+    .kingscss-overview-container,
+    .kingscss-overview-left,
+    .kingscss-overview-right,
+    .kingscss-callback-form {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    
+    /* Fix for Dsktop-only class - Show content on all devices */
+    .Dsktop-only {
+        display: block !important;
+    }
+}
