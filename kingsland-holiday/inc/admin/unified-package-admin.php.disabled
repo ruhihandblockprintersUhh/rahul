@@ -1,0 +1,377 @@
+<?php
+/**
+ * Unified Package Admin Interface
+ * Works with both plugin and theme data
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class Kingsland_Unified_Package_Admin {
+    
+    private static $instance = null;
+    
+    public static function get_instance() {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+    
+    private function __construct() {
+        add_action('admin_menu', array($this, 'add_unified_menu'), 25);
+        add_action('admin_init', array($this, 'handle_package_actions'));
+        add_action('wp_ajax_kingsland_save_package', array($this, 'ajax_save_package'));
+        
+        error_log('📦 KINGSLAND: Unified Package Admin initialized');
+    }
+    
+    /**
+     * Add unified admin menu
+     */
+    public function add_unified_menu() {
+        // Only add if no conflicting menus exist
+        if (!$this->menu_exists('kingsland-packages')) {
+            add_menu_page(
+                __('Tour Packages', 'kingsland-holiday'),
+                __('Tour Packages', 'kingsland-holiday'),
+                'manage_options',
+                'kingsland-packages',
+                array($this, 'render_packages_page'),
+                'dashicons-location-alt',
+                26
+            );
+            
+            add_submenu_page(
+                'kingsland-packages',
+                __('All Packages', 'kingsland-holiday'),
+                __('All Packages', 'kingsland-holiday'),
+                'manage_options',
+                'kingsland-packages',
+                array($this, 'render_packages_page')
+            );
+            
+            add_submenu_page(
+                'kingsland-packages',
+                __('Add New Package', 'kingsland-holiday'),
+                __('Add New Package', 'kingsland-holiday'),
+                'manage_options',
+                'kingsland-add-package',
+                array($this, 'render_add_package_page')
+            );
+            
+            error_log('📦 KINGSLAND: Unified package menu added');
+        }
+    }
+    
+    /**
+     * Check if menu already exists
+     */
+    private function menu_exists($menu_slug) {
+        global $menu;
+        
+        if (!is_array($menu)) {
+            return false;
+        }
+        
+        foreach ($menu as $menu_item) {
+            if (isset($menu_item[2]) && $menu_item[2] === $menu_slug) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Render packages list page
+     */
+    public function render_packages_page() {
+        $packages = $this->get_all_packages();
+        $plugin_active = $this->is_plugin_active();
+        
+        ?>
+        <div class="wrap">
+            <h1>
+                <?php _e('Tour Packages', 'kingsland-holiday'); ?>
+                <a href="<?php echo admin_url('admin.php?page=kingsland-add-package'); ?>" class="page-title-action">
+                    <?php _e('Add New', 'kingsland-holiday'); ?>
+                </a>
+            </h1>
+            
+            <?php if ($plugin_active): ?>
+                <div class="notice notice-info">
+                    <p>
+                        <strong>🔗 Plugin Integration Active:</strong> 
+                        Data is compatible between theme and plugin. Using unified interface.
+                    </p>
+                </div>
+            <?php endif; ?>
+            
+            <div class="package-stats">
+                <p>
+                    <strong>Total Packages:</strong> <?php echo count($packages); ?> |
+                    <strong>Data Source:</strong> <?php echo $plugin_active ? 'Plugin + Theme' : 'Theme Only'; ?>
+                </p>
+            </div>
+            
+            <table class="wp-list-table widefat fixed striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Package Name</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">Duration</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Last Modified</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($packages)): ?>
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 20px;">
+                                <p><?php _e('No packages found.', 'kingsland-holiday'); ?></p>
+                                <a href="<?php echo admin_url('admin.php?page=kingsland-add-package'); ?>" class="button button-primary">
+                                    <?php _e('Create Your First Package', 'kingsland-holiday'); ?>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($packages as $package): ?>
+                            <tr>
+                                <td>
+                                    <strong>
+                                        <a href="<?php echo get_edit_post_link($package->ID); ?>">
+                                            <?php echo esc_html($package->post_title); ?>
+                                        </a>
+                                    </strong>
+                                    <div class="row-actions">
+                                        <span class="edit">
+                                            <a href="<?php echo get_edit_post_link($package->ID); ?>">Edit</a> |
+                                        </span>
+                                        <span class="view">
+                                            <a href="<?php echo get_permalink($package->ID); ?>" target="_blank">View</a> |
+                                        </span>
+                                        <span class="trash">
+                                            <a href="<?php echo get_delete_post_link($package->ID); ?>" class="submitdelete">Delete</a>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <?php 
+                                    $price = $this->get_package_meta($package->ID, 'package_price');
+                                    echo $price ? '₹' . number_format($price) : '-';
+                                    ?>
+                                </td>
+                                <td>
+                                    <?php 
+                                    $duration = $this->get_package_meta($package->ID, 'package_duration');
+                                    echo $duration ? esc_html($duration) : '-';
+                                    ?>
+                                </td>
+                                <td>
+                                    <span class="package-status status-<?php echo $package->post_status; ?>">
+                                        <?php echo ucfirst($package->post_status); ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <?php echo date('Y-m-d H:i', strtotime($package->post_modified)); ?>
+                                </td>
+                                <td>
+                                    <a href="<?php echo get_edit_post_link($package->ID); ?>" class="button button-small">
+                                        Edit
+                                    </a>
+                                    <a href="<?php echo get_permalink($package->ID); ?>" class="button button-small" target="_blank">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+            
+            <style>
+                .package-stats {
+                    background: #f9f9f9;
+                    padding: 10px 15px;
+                    border-left: 4px solid #0073aa;
+                    margin: 15px 0;
+                }
+                .status-publish { color: #46b450; font-weight: bold; }
+                .status-draft { color: #999; }
+                .status-private { color: #d63638; }
+            </style>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Render add package page
+     */
+    public function render_add_package_page() {
+        ?>
+        <div class="wrap">
+            <h1><?php _e('Add New Package', 'kingsland-holiday'); ?></h1>
+            
+            <div class="notice notice-info">
+                <p>
+                    <strong>Quick Add:</strong> Use this form for basic package creation, 
+                    or <a href="<?php echo admin_url('post-new.php?post_type=tour_package'); ?>">create a full package</a> 
+                    with all features.
+                </p>
+            </div>
+            
+            <form method="post" action="" id="kingsland-quick-package-form">
+                <?php wp_nonce_field('kingsland_add_package', 'kingsland_package_nonce'); ?>
+                
+                <table class="form-table">
+                    <tr>
+                        <th scope="row">
+                            <label for="package_title"><?php _e('Package Name', 'kingsland-holiday'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text" name="package_title" id="package_title" class="regular-text" required>
+                            <p class="description">Enter the main title of your tour package</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="package_price"><?php _e('Price (₹)', 'kingsland-holiday'); ?></label>
+                        </th>
+                        <td>
+                            <input type="number" name="package_price" id="package_price" class="regular-text" min="0" step="1">
+                            <p class="description">Package price in Indian Rupees</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="package_duration"><?php _e('Duration', 'kingsland-holiday'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text" name="package_duration" id="package_duration" class="regular-text" placeholder="e.g., 5 Days 4 Nights">
+                            <p class="description">Package duration (e.g., "5 Days 4 Nights")</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="package_description"><?php _e('Description', 'kingsland-holiday'); ?></label>
+                        </th>
+                        <td>
+                            <textarea name="package_description" id="package_description" rows="5" class="large-text"></textarea>
+                            <p class="description">Brief description of the package</p>
+                        </td>
+                    </tr>
+                </table>
+                
+                <p class="submit">
+                    <input type="submit" name="submit" id="submit" class="button button-primary" value="<?php _e('Create Package', 'kingsland-holiday'); ?>">
+                    <a href="<?php echo admin_url('admin.php?page=kingsland-packages'); ?>" class="button">
+                        <?php _e('Cancel', 'kingsland-holiday'); ?>
+                    </a>
+                </p>
+            </form>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Handle package creation
+     */
+    public function handle_package_actions() {
+        if (isset($_POST['submit']) && isset($_POST['kingsland_package_nonce'])) {
+            if (!wp_verify_nonce($_POST['kingsland_package_nonce'], 'kingsland_add_package')) {
+                wp_die('Security check failed');
+            }
+            
+            if (!current_user_can('manage_options')) {
+                wp_die('Insufficient permissions');
+            }
+            
+            $package_id = $this->create_package($_POST);
+            
+            if ($package_id) {
+                wp_redirect(admin_url('admin.php?page=kingsland-packages&message=created'));
+                exit;
+            }
+        }
+    }
+    
+    /**
+     * Create new package
+     */
+    private function create_package($data) {
+        $package_data = array(
+            'post_title' => sanitize_text_field($data['package_title']),
+            'post_content' => sanitize_textarea_field($data['package_description']),
+            'post_status' => 'publish',
+            'post_type' => 'tour_package',
+            'post_author' => get_current_user_id()
+        );
+        
+        $package_id = wp_insert_post($package_data);
+        
+        if ($package_id && !is_wp_error($package_id)) {
+            // Save meta data
+            if (!empty($data['package_price'])) {
+                update_post_meta($package_id, 'package_price', intval($data['package_price']));
+            }
+            
+            if (!empty($data['package_duration'])) {
+                update_post_meta($package_id, 'package_duration', sanitize_text_field($data['package_duration']));
+            }
+            
+            error_log('📦 KINGSLAND: Package created with ID: ' . $package_id);
+            return $package_id;
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Get all packages from both sources
+     */
+    private function get_all_packages() {
+        $args = array(
+            'post_type' => 'tour_package',
+            'post_status' => array('publish', 'draft', 'private'),
+            'posts_per_page' => -1,
+            'orderby' => 'modified',
+            'order' => 'DESC'
+        );
+        
+        return get_posts($args);
+    }
+    
+    /**
+     * Get package meta with compatibility
+     */
+    private function get_package_meta($post_id, $meta_key) {
+        // Try theme meta first
+        $value = get_post_meta($post_id, $meta_key, true);
+        
+        // Try plugin meta if empty
+        if (empty($value)) {
+            $value = get_post_meta($post_id, 'plugin_' . $meta_key, true);
+        }
+        
+        return $value;
+    }
+    
+    /**
+     * Check if plugin is active
+     */
+    private function is_plugin_active() {
+        if (!function_exists('is_plugin_active')) {
+            include_once(ABSPATH . 'wp-admin/includes/plugin.php');
+        }
+        
+        return function_exists('is_plugin_active') && is_plugin_active('kingsland-tour-packages/kingsland-tour-packages.php');
+    }
+}
+
+// Initialize only if needed
+if (is_admin()) {
+    Kingsland_Unified_Package_Admin::get_instance();
+}

@@ -1,0 +1,612 @@
+<?php
+/**
+ * Working Admin Controller - Simplified Version
+ * Contains only essential functionality
+ */
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Simplified Admin Controller
+ */
+class Kingsland_Working_Admin_Controller {
+    
+    private static $instance = null;
+    
+    public static function get_instance() {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+    
+    private function __construct() {
+        error_log('🎯 Kingsland_Working_Admin_Controller: Initializing...');
+        add_action('admin_menu', array($this, 'register_admin_menus'), 10);
+        add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
+        add_action('admin_init', array($this, 'handle_admin_actions'));
+        add_action('admin_notices', array($this, 'show_admin_notices'));
+        add_action('wp_ajax_kingsland_save_hero_slides', array($this, 'ajax_save_hero_slides'));
+        error_log('🎯 Kingsland_Working_Admin_Controller: Actions registered');
+    }
+    
+    /**
+     * Register admin menus
+     */
+    public function register_admin_menus() {
+        error_log('🎯 Kingsland_Working_Admin_Controller: register_admin_menus called');
+        
+        if (!current_user_can('manage_options')) {
+            error_log('🎯 User lacks manage_options capability');
+            return;
+        }
+        
+        error_log('🎯 User has manage_options, registering menus...');
+        
+        // Main menu
+        $main_hook = add_menu_page(
+            __('Kingsland Holiday', 'kingsland-holiday'),
+            __('Kingsland Holiday', 'kingsland-holiday'),
+            'manage_options',
+            'kingsland-main',
+            array($this, 'main_dashboard_page'),
+            'dashicons-palmtree',
+            25
+        );
+        
+        error_log('🎯 Main menu registered: ' . ($main_hook ? $main_hook : 'FAILED'));
+        
+        // Hero Slides
+        $hero_hook = add_submenu_page(
+            'kingsland-main',
+            __('Hero Slides', 'kingsland-holiday'),
+            __('Hero Slides', 'kingsland-holiday'),
+            'manage_options',
+            'kingsland-hero-slides',
+            array($this, 'hero_slides_page')
+        );
+        
+        error_log('🎯 Hero slides submenu registered: ' . ($hero_hook ? $hero_hook : 'FAILED'));
+        
+        // Setup Guide
+        add_submenu_page(
+            'kingsland-main',
+            __('Setup Guide', 'kingsland-holiday'),
+            __('Setup Guide', 'kingsland-holiday'),
+            'manage_options',
+            'kingsland-setup-guide',
+            array($this, 'setup_guide_page')
+        );
+        
+        // Placeholder pages
+        add_submenu_page(
+            'kingsland-main',
+            __('Special Offers', 'kingsland-holiday'),
+            __('Special Offers', 'kingsland-holiday'),
+            'manage_options',
+            'kingsland-offers',
+            array($this, 'placeholder_page')
+        );
+        
+        add_submenu_page(
+            'kingsland-main',
+            __('Why Choose Us', 'kingsland-holiday'),
+            __('Why Choose Us', 'kingsland-holiday'),
+            'manage_options',
+            'kingsland-why-choose',
+            array($this, 'placeholder_page')
+        );
+        
+        add_submenu_page(
+            'kingsland-main',
+            __('Testimonials', 'kingsland-holiday'),
+            __('Testimonials', 'kingsland-holiday'),
+            'manage_options',
+            'kingsland-testimonials',
+            array($this, 'placeholder_page')
+        );
+    }
+    
+    /**
+     * Main dashboard page
+     */
+    public function main_dashboard_page() {
+        error_log('🎯 main_dashboard_page called');
+        ?>
+        <div class="wrap">
+            <h1><?php _e('Kingsland Holiday Dashboard', 'kingsland-holiday'); ?></h1>
+            
+            <div style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 4px; margin: 20px 0;">
+                <h3>✅ Admin is Working!</h3>
+                <p>If you can see this page, your admin menu is successfully loading!</p>
+                <ul>
+                    <li><strong>Current User:</strong> <?php echo wp_get_current_user()->display_name; ?></li>
+                    <li><strong>User Can Manage Options:</strong> <?php echo current_user_can('manage_options') ? 'Yes' : 'No'; ?></li>
+                    <li><strong>Theme Directory:</strong> <?php echo get_template_directory(); ?></li>
+                </ul>
+            </div>
+            
+            <?php
+            // Show compact setup status if not 100% complete
+            if (function_exists('kingsland_get_setup_status_summary')) {
+                $setup_status = kingsland_get_setup_status_summary();
+                if ($setup_status['progress'] < 100) :
+            ?>
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; padding: 20px; margin: 20px 0; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -50px; right: -50px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                    <div style="position: relative; z-index: 2;">
+                        <h3 style="margin: 0 0 10px 0; color: white; display: flex; align-items: center;">
+                            <span style="margin-right: 10px;">🚀</span>
+                            <?php printf(__('Setup Progress: %d%% Complete', 'kingsland-holiday'), $setup_status['progress']); ?>
+                        </h3>
+                        <p style="margin: 0 0 15px 0; opacity: 0.9;">
+                            <?php printf(__('%d of %d setup tasks completed.', 'kingsland-holiday'), $setup_status['completed_count'], $setup_status['total_count']); ?>
+                            <?php if ($setup_status['next_task']) : ?>
+                                <?php printf(__(' Next: %s', 'kingsland-holiday'), $setup_status['next_task']['title']); ?>
+                            <?php endif; ?>
+                        </p>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <a href="<?php echo admin_url('admin.php?page=kingsland-setup-guide'); ?>" 
+                               style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; border: 1px solid rgba(255,255,255,0.3);">
+                                <?php _e('Continue Setup', 'kingsland-holiday'); ?>
+                            </a>
+                            <?php if ($setup_status['next_task']) : ?>
+                                <a href="<?php echo $setup_status['next_task']['url']; ?>" 
+                                   style="background: white; color: #667eea; padding: 8px 16px; border-radius: 4px; text-decoration: none; font-weight: 600;">
+                                    <?php printf(__('Do: %s', 'kingsland-holiday'), $setup_status['next_task']['title']); ?>
+                                </a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            <?php 
+                endif;
+            }
+            
+            // Show detailed setup progress widget if function exists and setup is complete
+            if (function_exists('kingsland_setup_progress_widget')) {
+                // Only show detailed widget if compact status isn't shown
+                if (!function_exists('kingsland_get_setup_status_summary') || 
+                    kingsland_get_setup_status_summary()['progress'] >= 100) {
+                    kingsland_setup_progress_widget();
+                }
+            }
+            ?>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
+                
+                <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 4px; padding: 20px;">
+                    <h3><i class="dashicons dashicons-images-alt2"></i> <?php _e('Hero Slides', 'kingsland-holiday'); ?></h3>
+                    <p><?php _e('Manage homepage hero slider content and images.', 'kingsland-holiday'); ?></p>
+                    <a href="<?php echo admin_url('admin.php?page=kingsland-hero-slides'); ?>" class="button button-primary">
+                        <?php _e('Manage Slides', 'kingsland-holiday'); ?>
+                    </a>
+                </div>
+                
+                <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 4px; padding: 20px;">
+                    <h3><i class="dashicons dashicons-location"></i> <?php _e('Tour Packages', 'kingsland-holiday'); ?></h3>
+                    <p><?php _e('Create and manage tour packages.', 'kingsland-holiday'); ?></p>
+                    <a href="<?php echo admin_url('edit.php?post_type=tour_package'); ?>" class="button button-primary">
+                        <?php _e('Manage Packages', 'kingsland-holiday'); ?>
+                    </a>
+                </div>
+                
+                <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 4px; padding: 20px;">
+                    <h3><i class="dashicons dashicons-palmtree"></i> <?php _e('Destinations', 'kingsland-holiday'); ?></h3>
+                    <p><?php _e('Manage travel destinations and categories.', 'kingsland-holiday'); ?></p>
+                    <a href="<?php echo admin_url('edit-tags.php?taxonomy=destination&post_type=tour_package'); ?>" class="button button-primary">
+                        <?php _e('Manage Destinations', 'kingsland-holiday'); ?>
+                    </a>
+                </div>
+                
+                <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 4px; padding: 20px;">
+                    <h3><i class="dashicons dashicons-menu-alt"></i> <?php _e('Navigation Menus', 'kingsland-holiday'); ?></h3>
+                    <p><?php _e('Configure site navigation and menu structure.', 'kingsland-holiday'); ?></p>
+                    <a href="<?php echo admin_url('nav-menus.php'); ?>" class="button button-primary">
+                        <?php _e('Manage Menus', 'kingsland-holiday'); ?>
+                    </a>
+                </div>
+                
+                <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 4px; padding: 20px;">
+                    <h3><i class="dashicons dashicons-admin-settings"></i> <?php _e('Reading Settings', 'kingsland-holiday'); ?></h3>
+                    <p><?php _e('Configure homepage display and static pages.', 'kingsland-holiday'); ?></p>
+                    <a href="<?php echo admin_url('options-reading.php'); ?>" class="button button-primary">
+                        <?php _e('Reading Settings', 'kingsland-holiday'); ?>
+                    </a>
+                </div>
+                
+                <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 4px; padding: 20px;">
+                    <h3><i class="dashicons dashicons-admin-tools"></i> <?php _e('Setup Guide', 'kingsland-holiday'); ?></h3>
+                    <p><?php _e('Step-by-step guide to configure your theme.', 'kingsland-holiday'); ?></p>
+                    <a href="<?php echo admin_url('admin.php?page=kingsland-setup-guide'); ?>" class="button button-primary">
+                        <?php _e('View Setup Guide', 'kingsland-holiday'); ?>
+                    </a>
+                </div>
+                
+                <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 4px; padding: 20px;">
+                    <h3><i class="dashicons dashicons-tag"></i> <?php _e('Special Offers', 'kingsland-holiday'); ?></h3>
+                    <p><?php _e('Create special offers and promotions.', 'kingsland-holiday'); ?></p>
+                    <a href="<?php echo admin_url('admin.php?page=kingsland-offers'); ?>" class="button button-primary">
+                        <?php _e('Manage Offers', 'kingsland-holiday'); ?>
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Hero slides page
+     */
+    public function hero_slides_page() {
+        if (!current_user_can('manage_options')) {
+            wp_die(__('You do not have sufficient permissions to access this page.', 'kingsland-holiday'));
+        }
+        
+        $hero_slides = get_option('kingsland_hero_slides', array());
+        ?>
+        <div class="wrap">
+            <h1><?php _e('Hero Slides Management', 'kingsland-holiday'); ?></h1>
+            
+            <form method="post" action="">
+                <?php wp_nonce_field('kingsland_admin_nonce', 'kingsland_nonce'); ?>
+                <input type="hidden" name="kingsland_action" value="save_hero_slides">
+                
+                <div id="hero-slides-container">
+                    <?php if (empty($hero_slides)) : ?>
+                        <p><?php _e('No hero slides configured yet. Add your first slide below.', 'kingsland-holiday'); ?></p>
+                    <?php else : ?>
+                        <?php foreach ($hero_slides as $index => $slide) : ?>
+                            <div class="hero-slide-card" style="background: #fff; border: 1px solid #ccd0d4; border-radius: 8px; padding: 20px; margin: 20px 0;">
+                                <h3><?php printf(__('Slide %d', 'kingsland-holiday'), $index + 1); ?></h3>
+                                
+                                <table class="form-table">
+                                    <tr>
+                                        <th><?php _e('Title', 'kingsland-holiday'); ?></th>
+                                        <td>
+                                            <input type="text" name="slides[<?php echo $index; ?>][title]" 
+                                                   value="<?php echo esc_attr($slide['title'] ?? ''); ?>" 
+                                                   style="width: 100%;">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th><?php _e('Subtitle', 'kingsland-holiday'); ?></th>
+                                        <td>
+                                            <textarea name="slides[<?php echo $index; ?>][subtitle]" 
+                                                      style="width: 100%; height: 80px;"><?php echo esc_textarea($slide['subtitle'] ?? ''); ?></textarea>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th><?php _e('Button Text', 'kingsland-holiday'); ?></th>
+                                        <td>
+                                            <input type="text" name="slides[<?php echo $index; ?>][button_text]" 
+                                                   value="<?php echo esc_attr($slide['button_text'] ?? ''); ?>" 
+                                                   style="width: 100%;">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th><?php _e('Button URL', 'kingsland-holiday'); ?></th>
+                                        <td>
+                                            <input type="url" name="slides[<?php echo $index; ?>][button_url]" 
+                                                   value="<?php echo esc_attr($slide['button_url'] ?? ''); ?>" 
+                                                   style="width: 100%;">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th><?php _e('Background Image', 'kingsland-holiday'); ?></th>
+                                        <td>
+                                            <input type="url" name="slides[<?php echo $index; ?>][background_image]" 
+                                                   value="<?php echo esc_attr($slide['background_image'] ?? ''); ?>" 
+                                                   style="width: 100%;">
+                                            <p class="description"><?php _e('Enter image URL or use media library.', 'kingsland-holiday'); ?></p>
+                                        </td>
+                                    </tr>
+                                </table>
+                                
+                                <?php if (count($hero_slides) > 1) : ?>
+                                    <button type="button" class="button button-secondary remove-slide" style="margin-top: 10px;">
+                                        <?php _e('Remove Slide', 'kingsland-holiday'); ?>
+                                    </button>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+                
+                <p>
+                    <button type="button" id="add-slide" class="button button-secondary">
+                        <?php _e('Add New Slide', 'kingsland-holiday'); ?>
+                    </button>
+                </p>
+                
+                <p class="submit">
+                    <input type="submit" class="button-primary" value="<?php _e('Save Hero Slides', 'kingsland-holiday'); ?>">
+                </p>
+            </form>
+        </div>
+        
+        <script>
+        jQuery(document).ready(function($) {
+            // Add new slide
+            $('#add-slide').click(function() {
+                var slideCount = $('.hero-slide-card').length;
+                var newSlide = `
+                    <div class="hero-slide-card" style="background: #fff; border: 1px solid #ccd0d4; border-radius: 8px; padding: 20px; margin: 20px 0;">
+                        <h3><?php _e('New Slide', 'kingsland-holiday'); ?></h3>
+                        <table class="form-table">
+                            <tr>
+                                <th><?php _e('Title', 'kingsland-holiday'); ?></th>
+                                <td><input type="text" name="slides[${slideCount}][title]" style="width: 100%;"></td>
+                            </tr>
+                            <tr>
+                                <th><?php _e('Subtitle', 'kingsland-holiday'); ?></th>
+                                <td><textarea name="slides[${slideCount}][subtitle]" style="width: 100%; height: 80px;"></textarea></td>
+                            </tr>
+                            <tr>
+                                <th><?php _e('Button Text', 'kingsland-holiday'); ?></th>
+                                <td><input type="text" name="slides[${slideCount}][button_text]" style="width: 100%;"></td>
+                            </tr>
+                            <tr>
+                                <th><?php _e('Button URL', 'kingsland-holiday'); ?></th>
+                                <td><input type="url" name="slides[${slideCount}][button_url]" style="width: 100%;"></td>
+                            </tr>
+                            <tr>
+                                <th><?php _e('Background Image', 'kingsland-holiday'); ?></th>
+                                <td>
+                                    <input type="url" name="slides[${slideCount}][background_image]" style="width: 100%;">
+                                    <p class="description"><?php _e('Enter image URL or use media library.', 'kingsland-holiday'); ?></p>
+                                </td>
+                            </tr>
+                        </table>
+                        <button type="button" class="button button-secondary remove-slide" style="margin-top: 10px;">
+                            <?php _e('Remove Slide', 'kingsland-holiday'); ?>
+                        </button>
+                    </div>
+                `;
+                $('#hero-slides-container').append(newSlide);
+            });
+            
+            // Remove slide
+            $(document).on('click', '.remove-slide', function() {
+                $(this).closest('.hero-slide-card').remove();
+            });
+        });
+        </script>
+        <?php
+    }
+    
+    /**
+     * Placeholder page for other features
+     */
+    public function placeholder_page() {
+        ?>
+        <div class="wrap">
+            <h1><?php _e('Feature Coming Soon', 'kingsland-holiday'); ?></h1>
+            <p><?php _e('This feature is under development and will be available in a future update.', 'kingsland-holiday'); ?></p>
+            <p><a href="<?php echo admin_url('admin.php?page=kingsland-main'); ?>" class="button"><?php _e('Back to Dashboard', 'kingsland-holiday'); ?></a></p>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Setup guide page
+     */
+    public function setup_guide_page() {
+        ?>
+        <div class="wrap">
+            <h1><?php _e('Theme Setup Guide', 'kingsland-holiday'); ?></h1>
+            <p><?php _e('Follow this step-by-step guide to get your Kingsland Holiday theme fully configured.', 'kingsland-holiday'); ?></p>
+            
+            <?php
+            // Show setup progress widget if function exists
+            if (function_exists('kingsland_setup_progress_widget')) {
+                kingsland_setup_progress_widget();
+            }
+            ?>
+            
+            <div class="kingsland-setup-guide-detailed" style="margin-top: 30px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
+                    
+                    <!-- Hero Slides Setup -->
+                    <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 8px; padding: 25px;">
+                        <h2 style="margin-top: 0; color: #2c3e50; display: flex; align-items: center;">
+                            <span style="background: #3498db; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-weight: bold;">1</span>
+                            <?php _e('Hero Slides', 'kingsland-holiday'); ?>
+                        </h2>
+                        <p><?php _e('Set up the homepage hero slider with compelling images and call-to-action buttons.', 'kingsland-holiday'); ?></p>
+                        <ul style="color: #666; margin: 15px 0; padding-left: 20px;">
+                            <li><?php _e('Upload high-quality images (1920x1080 recommended)', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Write compelling titles and descriptions', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Add call-to-action buttons with proper links', 'kingsland-holiday'); ?></li>
+                        </ul>
+                        <a href="<?php echo admin_url('admin.php?page=kingsland-hero-slides'); ?>" class="button button-primary">
+                            <?php _e('Configure Hero Slides', 'kingsland-holiday'); ?>
+                        </a>
+                    </div>
+                    
+                    <!-- Tour Packages Setup -->
+                    <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 8px; padding: 25px;">
+                        <h2 style="margin-top: 0; color: #2c3e50; display: flex; align-items: center;">
+                            <span style="background: #e74c3c; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-weight: bold;">2</span>
+                            <?php _e('Tour Packages', 'kingsland-holiday'); ?>
+                        </h2>
+                        <p><?php _e('Create your travel packages with destinations, pricing, and detailed descriptions.', 'kingsland-holiday'); ?></p>
+                        <ul style="color: #666; margin: 15px 0; padding-left: 20px;">
+                            <li><?php _e('Add package details, prices, and descriptions', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Upload package gallery images', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Set package categories and destinations', 'kingsland-holiday'); ?></li>
+                        </ul>
+                        <a href="<?php echo admin_url('edit.php?post_type=tour_package'); ?>" class="button button-primary">
+                            <?php _e('Manage Tour Packages', 'kingsland-holiday'); ?>
+                        </a>
+                    </div>
+                    
+                    <!-- Destinations Setup -->
+                    <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 8px; padding: 25px;">
+                        <h2 style="margin-top: 0; color: #2c3e50; display: flex; align-items: center;">
+                            <span style="background: #f39c12; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-weight: bold;">3</span>
+                            <?php _e('Destinations', 'kingsland-holiday'); ?>
+                        </h2>
+                        <p><?php _e('Create destination categories to organize your travel packages.', 'kingsland-holiday'); ?></p>
+                        <ul style="color: #666; margin: 15px 0; padding-left: 20px;">
+                            <li><?php _e('Add destination names and descriptions', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Upload destination featured images', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Organize packages by destination', 'kingsland-holiday'); ?></li>
+                        </ul>
+                        <a href="<?php echo admin_url('edit-tags.php?taxonomy=destination&post_type=tour_package'); ?>" class="button button-primary">
+                            <?php _e('Manage Destinations', 'kingsland-holiday'); ?>
+                        </a>
+                    </div>
+                    
+                    <!-- Navigation Menus -->
+                    <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 8px; padding: 25px;">
+                        <h2 style="margin-top: 0; color: #2c3e50; display: flex; align-items: center;">
+                            <span style="background: #9b59b6; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-weight: bold;">4</span>
+                            <?php _e('Navigation Menus', 'kingsland-holiday'); ?>
+                        </h2>
+                        <p><?php _e('Configure your site navigation menus for easy browsing.', 'kingsland-holiday'); ?></p>
+                        <ul style="color: #666; margin: 15px 0; padding-left: 20px;">
+                            <li><?php _e('Create primary navigation menu', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Add pages, packages, and destinations to menu', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Set menu locations and structure', 'kingsland-holiday'); ?></li>
+                        </ul>
+                        <a href="<?php echo admin_url('nav-menus.php'); ?>" class="button button-primary">
+                            <?php _e('Configure Menus', 'kingsland-holiday'); ?>
+                        </a>
+                    </div>
+                    
+                    <!-- Reading Settings -->
+                    <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 8px; padding: 25px;">
+                        <h2 style="margin-top: 0; color: #2c3e50; display: flex; align-items: center;">
+                            <span style="background: #1abc9c; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-weight: bold;">5</span>
+                            <?php _e('Reading Settings', 'kingsland-holiday'); ?>
+                        </h2>
+                        <p><?php _e('Configure your homepage to display the hero slider and featured content.', 'kingsland-holiday'); ?></p>
+                        <ul style="color: #666; margin: 15px 0; padding-left: 20px;">
+                            <li><?php _e('Create a static homepage', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Set front page display options', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Configure blog page if needed', 'kingsland-holiday'); ?></li>
+                        </ul>
+                        <a href="<?php echo admin_url('options-reading.php'); ?>" class="button button-primary">
+                            <?php _e('Reading Settings', 'kingsland-holiday'); ?>
+                        </a>
+                    </div>
+                    
+                    <!-- Final Steps -->
+                    <div style="background: #fff; border: 1px solid #ccd0d4; border-radius: 8px; padding: 25px;">
+                        <h2 style="margin-top: 0; color: #2c3e50; display: flex; align-items: center;">
+                            <span style="background: #27ae60; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-weight: bold;">6</span>
+                            <?php _e('Final Touches', 'kingsland-holiday'); ?>
+                        </h2>
+                        <p><?php _e('Complete your setup with these final configuration steps.', 'kingsland-holiday'); ?></p>
+                        <ul style="color: #666; margin: 15px 0; padding-left: 20px;">
+                            <li><?php _e('Test your hero slider functionality', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Check responsive design on mobile devices', 'kingsland-holiday'); ?></li>
+                            <li><?php _e('Configure contact information and social links', 'kingsland-holiday'); ?></li>
+                        </ul>
+                        <a href="<?php echo home_url(); ?>" class="button button-primary" target="_blank">
+                            <?php _e('View Your Site', 'kingsland-holiday'); ?>
+                        </a>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Handle admin actions
+     */
+    public function handle_admin_actions() {
+        if (isset($_POST['kingsland_action']) && wp_verify_nonce($_POST['kingsland_nonce'], 'kingsland_admin_nonce')) {
+            if ($_POST['kingsland_action'] === 'save_hero_slides') {
+                $this->save_hero_slides();
+            }
+        }
+    }
+    
+    /**
+     * Save hero slides
+     */
+    private function save_hero_slides() {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+        
+        $slides = array();
+        
+        if (isset($_POST['slides']) && is_array($_POST['slides'])) {
+            foreach ($_POST['slides'] as $slide_data) {
+                $slide = array(
+                    'title' => sanitize_text_field($slide_data['title'] ?? ''),
+                    'subtitle' => sanitize_textarea_field($slide_data['subtitle'] ?? ''),
+                    'button_text' => sanitize_text_field($slide_data['button_text'] ?? ''),
+                    'button_url' => esc_url_raw($slide_data['button_url'] ?? ''),
+                    'background_image' => esc_url_raw($slide_data['background_image'] ?? '')
+                );
+                
+                // Only add non-empty slides
+                if (!empty($slide['title']) || !empty($slide['subtitle'])) {
+                    $slides[] = $slide;
+                }
+            }
+        }
+        
+        update_option('kingsland_hero_slides', $slides);
+        
+        // Redirect with success message
+        wp_redirect(admin_url('admin.php?page=kingsland-hero-slides&message=saved'));
+        exit;
+    }
+    
+    /**
+     * AJAX save hero slides
+     */
+    public function ajax_save_hero_slides() {
+        if (!wp_verify_nonce($_POST['nonce'], 'kingsland_admin_nonce') || !current_user_can('manage_options')) {
+            wp_die('Security check failed');
+        }
+        
+        $this->save_hero_slides();
+        
+        wp_send_json_success(array('message' => __('Hero slides saved successfully!', 'kingsland-holiday')));
+    }
+    
+    /**
+     * Show admin notices
+     */
+    public function show_admin_notices() {
+        if (isset($_GET['message'])) {
+            if ($_GET['message'] === 'saved') {
+                echo '<div class="notice notice-success is-dismissible">';
+                echo '<p>' . __('Settings saved successfully!', 'kingsland-holiday') . '</p>';
+                echo '</div>';
+            }
+        }
+    }
+    
+    /**
+     * Enqueue admin assets
+     */
+    public function enqueue_admin_assets($hook) {
+        // Only load on our admin pages
+        if (strpos($hook, 'kingsland') === false) {
+            return;
+        }
+        
+        wp_enqueue_media();
+        wp_enqueue_script('jquery-ui-sortable');
+    }
+}
+
+// DISABLED: Auto-initialization causing conflicts with unified controller  
+// Kingsland_Working_Admin_Controller::get_instance();
+
+// Note: This file is now disabled in favor of unified-admin-controller.php
+// The unified controller provides all admin functionality without conflicts
+?>

@@ -1,0 +1,857 @@
+<?php get_header(); ?>
+
+<!-- Hero Slider Section -->
+<section class="hero-slider">
+    <div class="hero-slider-container">
+        <?php 
+        $hero_slides = get_option('kingsland_hero_slides', array());
+        
+        // Debug: uncomment to see what's in the database
+        // echo '<!-- Debug slides: ' . print_r($hero_slides, true) . ' -->';
+        
+        // If no slides set in admin, use default from customizer
+        if (empty($hero_slides)) {
+            $hero_slides = array(
+                array(
+                    'title' => get_theme_mod('hero_title', __('Discover Amazing Tour Packages', 'kingsland-holiday')),
+                    'subtitle' => get_theme_mod('hero_subtitle', __('Explore the world with our carefully curated travel packages', 'kingsland-holiday')),
+                    'button_text' => get_theme_mod('hero_button_text', __('View All Packages', 'kingsland-holiday')),
+                    'button_url' => get_theme_mod('hero_button_url', home_url('/packages/')),
+                    'background_image' => get_theme_mod('hero_background_image', '')
+                )
+            );
+        }
+        
+        foreach ($hero_slides as $index => $slide) : 
+            $background_style = '';
+            $background_class = '';
+            if (!empty($slide['background_image'])) {
+                $background_style = '--bg-image: url(\'' . esc_url($slide['background_image']) . '\'); background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url(\'' . esc_url($slide['background_image']) . '\'); background-size: cover; background-position: center; background-repeat: no-repeat;';
+                $background_class = 'has-bg-image';
+            } else {
+                $background_style = 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);';
+                $background_class = 'default-bg';
+            }
+        ?>
+            <div class="hero-slide <?php echo $background_class; ?> <?php echo $index === 0 ? 'active' : ''; ?>" style="<?php echo $background_style; ?>" data-bg="<?php echo esc_attr($slide['background_image']); ?>">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <h1 class="hero-title"><?php echo esc_html($slide['title']); ?></h1>
+                        <p class="hero-subtitle"><?php echo esc_html($slide['subtitle']); ?></p>
+                        <?php if (!empty($slide['button_text']) && !empty($slide['button_url'])) : ?>
+                            <a href="<?php echo esc_url($slide['button_url']); ?>" class="hero-cta-button">
+                                <?php echo esc_html($slide['button_text']); ?>
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        
+        <?php if (count($hero_slides) > 1) : ?>
+            <!-- Navigation Arrows -->
+            <button class="hero-nav hero-prev" onclick="changeHeroSlide(-1)">❮</button>
+            <button class="hero-nav hero-next" onclick="changeHeroSlide(1)">❯</button>
+            
+            <!-- Dots Indicator -->
+            <div class="hero-dots">
+                <?php foreach ($hero_slides as $index => $slide) : ?>
+                    <span class="hero-dot <?php echo $index === 0 ? 'active' : ''; ?>" onclick="currentHeroSlide(<?php echo $index + 1; ?>)"></span>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>
+
+<!-- Destinations Section -->
+<section class="destinations-section">
+    <div class="container">
+        <h2 class="section-title"><?php echo esc_html(get_theme_mod('destinations_section_title', __('Explore Our Destinations', 'kingsland-holiday'))); ?></h2>
+        <p class="section-subtitle"><?php echo esc_html(get_theme_mod('destinations_section_subtitle', __('Discover India\'s most beautiful destinations with our carefully crafted tour packages', 'kingsland-holiday'))); ?></p>
+        
+        <div class="destinations-grid">
+            <?php
+            // Get sample destination data with proper links
+            $sample_destinations_data = array(
+                'rajasthan' => array(
+                    'name' => 'Rajasthan Tours',
+                    'subtitle' => 'Royal Heritage & Palaces',
+                    'packages' => '15+ Packages',
+                    'image' => 'https://images.unsplash.com/photo-1587474260584-136574528ed5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                ),
+                'kashmir' => array(
+                    'name' => 'Kashmir Paradise',
+                    'subtitle' => 'Heaven on Earth',
+                    'packages' => '12+ Packages',
+                    'image' => 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                ),
+                'golden-triangle' => array(
+                    'name' => 'Golden Triangle',
+                    'subtitle' => 'Delhi • Agra • Jaipur',
+                    'packages' => '8+ Packages',
+                    'image' => 'https://images.unsplash.com/photo-1564507592333-c60657eea523?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                ),
+                'himachal' => array(
+                    'name' => 'Himachal Adventures',
+                    'subtitle' => 'Mountains & Serenity',
+                    'packages' => '10+ Packages',
+                    'image' => 'https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                )
+            );
+            
+            // Build sample destinations array with proper links
+            $sample_destinations = array();
+            foreach ($sample_destinations_data as $slug => $data) {
+                // Try to get the actual destination term
+                $destination_term = get_term_by('slug', $slug, 'destination');
+                $link = $destination_term ? get_term_link($destination_term) : home_url('/destinations/');
+                
+                $sample_destinations[] = array(
+                    'name' => $data['name'],
+                    'subtitle' => $data['subtitle'],
+                    'packages' => $data['packages'],
+                    'image' => $data['image'],
+                    'link' => $link
+                );
+            }
+
+            // Get actual destinations from taxonomy and merge with sample data
+            $actual_destinations = get_terms(array(
+                'taxonomy' => 'destination',
+                'hide_empty' => false,
+                'number' => 4,
+            ));
+
+            $destinations_to_display = array();
+
+            if (!is_wp_error($actual_destinations) && !empty($actual_destinations)) {
+                // Map actual destinations to our display format
+                foreach ($actual_destinations as $index => $destination) {
+                    $destination_image = get_term_meta($destination->term_id, 'destination_image', true);
+                    $destination_highlight = get_term_meta($destination->term_id, 'destination_highlight', true);
+                    $packages_count = $destination->count > 0 ? $destination->count . '+ Packages' : '5+ Packages';
+                    
+                    if (isset($sample_destinations[$index])) {
+                        $destinations_to_display[] = array(
+                            'name' => $destination->name,
+                            'subtitle' => $destination_highlight ?: $sample_destinations[$index]['subtitle'],
+                            'packages' => $packages_count,
+                            'image' => $destination_image ?: $sample_destinations[$index]['image'],
+                            'link' => get_term_link($destination)
+                        );
+                    }
+                }
+            }
+
+            // Use sample data if no actual destinations or fill remaining spots
+            if (empty($destinations_to_display)) {
+                $destinations_to_display = $sample_destinations;
+            } else {
+                // Fill remaining spots with sample data
+                while (count($destinations_to_display) < 4 && count($destinations_to_display) < count($sample_destinations)) {
+                    $destinations_to_display[] = $sample_destinations[count($destinations_to_display)];
+                }
+            }
+
+            foreach ($destinations_to_display as $destination) :
+                ?>
+                <a href="<?php echo esc_url($destination['link']); ?>" class="destination-card-link">
+                    <div class="destination-card">
+                        <div class="destination-image" style="background-image: url('<?php echo esc_url($destination['image']); ?>');">
+                            <div class="destination-overlay">
+                                <div class="packages-badge">
+                                    <?php echo esc_html($destination['packages']); ?>
+                                </div>
+                                <div class="destination-content">
+                                    <h3 class="destination-name"><?php echo esc_html($destination['name']); ?></h3>
+                                    <p class="destination-subtitle"><?php echo esc_html($destination['subtitle']); ?></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                <?php
+            endforeach;
+            ?>
+        </div>
+        
+        <div class="view-all-destinations">
+            <a href="<?php echo home_url('/destinations/'); ?>" class="btn btn-primary btn-large">
+                <?php _e('View All Destinations', 'kingsland-holiday'); ?>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Packages Section -->
+<section class="featured-packages">
+    <div class="container">
+        <h2 class="section-title"><?php _e('Featured Tour Packages', 'kingsland-holiday'); ?></h2>
+        
+        <div class="packages-grid">
+            <?php
+            // First try to get featured packages
+            $featured_packages = new WP_Query(array(
+                'post_type' => 'tour_package',
+                'posts_per_page' => 6,
+                'post_status' => 'publish',
+                'meta_query' => array(
+                    array(
+                        'key' => 'featured',
+                        'value' => '1',
+                        'compare' => '='
+                    )
+                )
+            ));
+
+            if ($featured_packages->have_posts()) :
+                while ($featured_packages->have_posts()) : $featured_packages->the_post();
+                    get_template_part('template-parts/home-package-card');
+                endwhile;
+                wp_reset_postdata();
+            else :
+                // If no featured packages, show latest published packages
+                $latest_packages = new WP_Query(array(
+                    'post_type' => 'tour_package',
+                    'posts_per_page' => 6,
+                    'post_status' => 'publish',
+                    'orderby' => 'date',
+                    'order' => 'DESC'
+                ));
+                
+                if ($latest_packages->have_posts()) :
+                    while ($latest_packages->have_posts()) : $latest_packages->the_post();
+                        get_template_part('template-parts/home-package-card');
+                    endwhile;
+                    wp_reset_postdata();
+                else :
+                    // Show sample packages if no real packages exist
+                    $sample_packages = array(
+                        array(
+                            'title' => 'Incredible Himachal with Amritsar',
+                            'location' => 'Shimla • Manali • Dharamshala',
+                            'duration' => '7 Days',
+                            'rating' => '4.8',
+                            'reviews' => '142 reviews',
+                            'price' => '25,999',
+                            'old_price' => '32,999',
+                            'image' => 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                        ),
+                        array(
+                            'title' => 'Kashmir Complete Tour Package',
+                            'location' => 'Srinagar • Gulmarg • Pahalgam',
+                            'duration' => '8 Days',
+                            'rating' => '4.9',
+                            'reviews' => '98 reviews',
+                            'price' => '35,999',
+                            'old_price' => '45,999',
+                            'image' => 'https://images.unsplash.com/photo-1566552881560-0be862a7c445?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                        ),
+                        array(
+                            'title' => 'Royal Rajasthan Heritage',
+                            'location' => 'Jaipur • Udaipur • Jodhpur',
+                            'duration' => '10 Days',
+                            'rating' => '4.7',
+                            'reviews' => '203 reviews',
+                            'price' => '42,999',
+                            'old_price' => '55,999',
+                            'image' => 'https://images.unsplash.com/photo-1587474260584-136574528ed5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                        )
+                    );
+                    
+                    foreach ($sample_packages as $package) :
+                        ?>
+                        <div class="home-package-card">
+                            <div class="package-image-container">
+                                <img src="<?php echo esc_url($package['image']); ?>" alt="<?php echo esc_attr($package['title']); ?>" class="package-image">
+                                
+                                <div class="duration-badge">
+                                    <?php echo esc_html($package['duration']); ?>
+                                </div>
+                                
+                                <div class="rating-badge">
+                                    <i class="fas fa-star"></i>
+                                    <span><?php echo esc_html($package['rating']); ?></span>
+                                </div>
+                            </div>
+                            
+                            <div class="package-details">
+                                <h3 class="package-title"><?php echo esc_html($package['title']); ?></h3>
+                                <p class="package-location"><?php echo esc_html($package['location']); ?></p>
+                                
+                                <div class="package-rating-reviews">
+                                    <div class="rating-stars">
+                                        <?php for ($i = 1; $i <= 5; $i++) : ?>
+                                            <i class="fas fa-star"></i>
+                                        <?php endfor; ?>
+                                    </div>
+                                    <span class="reviews-count">(<?php echo esc_html($package['reviews']); ?>)</span>
+                                </div>
+                                
+                                <div class="package-pricing">
+                                    <div class="price-container">
+                                        <span class="old-price">₹<?php echo esc_html($package['old_price']); ?></span>
+                                        <span class="current-price">₹<?php echo esc_html($package['price']); ?></span>
+                                    </div>
+                                    <a href="#" class="book-now-btn">Book Now</a>
+                                </div>
+                            </div>
+                        </div>
+                        <?php
+                    endforeach;
+                endif;
+            endif;
+            ?>
+        </div>
+        
+        <div class="view-all-packages">
+            <a href="<?php echo home_url('/packages/'); ?>" class="btn btn-primary">
+                <?php _e('View All Packages', 'kingsland-holiday'); ?>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Special Offers Section -->
+<section class="special-offers">
+    <div class="container">
+        <h2 class="section-title"><?php _e('Special Offers & Deals', 'kingsland-holiday'); ?></h2>
+        <p class="section-subtitle"><?php _e('Don\'t miss out on these incredible savings for your next adventure', 'kingsland-holiday'); ?></p>
+        
+        <div class="offers-grid">
+            <?php
+            $special_offers = get_option('kingsland_special_offers', array());
+            
+            // Filter only active offers
+            $active_offers = array_filter($special_offers, function($offer) {
+                return !empty($offer['is_active']);
+            });
+
+            if (!empty($active_offers)) :
+                foreach ($active_offers as $offer) :
+                    $background_style = '';
+                    if (!empty($offer['background_image'])) {
+                        $background_style = 'background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url(\'' . esc_url($offer['background_image']) . '\'); background-size: cover; background-position: center;';
+                    } else {
+                        // Default gradient background
+                        $background_style = 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);';
+                    }
+                    ?>
+                    <div class="offer-card" style="<?php echo $background_style; ?>">
+                        <?php if (!empty($offer['badge_text'])) : ?>
+                            <div class="offer-badge" style="background-color: <?php echo esc_attr($offer['badge_color'] ?: '#ff6b35'); ?>;">
+                                <?php echo esc_html($offer['badge_text']); ?>
+                            </div>
+                        <?php endif; ?>
+                        
+                        <div class="offer-content">
+                            <h3 class="offer-title"><?php echo esc_html($offer['title']); ?></h3>
+                            <p class="offer-description"><?php echo esc_html($offer['description']); ?></p>
+                            
+                            <?php if (!empty($offer['validity'])) : ?>
+                                <div class="offer-validity">
+                                    <i class="fas fa-clock"></i>
+                                    <span><?php echo esc_html($offer['validity']); ?></span>
+                                </div>
+                            <?php endif; ?>
+                            
+                            <?php if (!empty($offer['cta_text'])) : ?>
+                                <a href="<?php echo esc_url($offer['cta_url'] ?: '#'); ?>" class="offer-cta-btn">
+                                    <?php echo esc_html($offer['cta_text']); ?>
+                                </a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php
+                endforeach;
+            else :
+                // Show sample offers if none configured
+                $sample_offers = array(
+                    array(
+                        'title' => 'Early Bird Special',
+                        'description' => 'Book 60 days in advance and save up to 25% on all packages',
+                        'badge_text' => '25% OFF',
+                        'badge_color' => '#ff6b35',
+                        'validity' => 'Limited Time',
+                        'cta_text' => 'Claim Offer'
+                    ),
+                    array(
+                        'title' => 'Group Booking Offer',
+                        'description' => 'Join our private & shared group packages for bigger groups',
+                        'badge_text' => '30% OFF',
+                        'badge_color' => '#ff6b35',
+                        'validity' => 'For Groups 8+',
+                        'cta_text' => 'Claim Offer'
+                    ),
+                    array(
+                        'title' => 'Monsoon Magic',
+                        'description' => 'Experience the beauty of India during monsoon season',
+                        'badge_text' => '20% OFF',
+                        'badge_color' => '#ff6b35',
+                        'validity' => 'June - Sept',
+                        'cta_text' => 'Claim Offer'
+                    )
+                );
+                
+                foreach ($sample_offers as $offer) :
+                    ?>
+                    <div class="offer-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="offer-badge" style="background-color: <?php echo esc_attr($offer['badge_color']); ?>;">
+                            <?php echo esc_html($offer['badge_text']); ?>
+                        </div>
+                        
+                        <div class="offer-content">
+                            <h3 class="offer-title"><?php echo esc_html($offer['title']); ?></h3>
+                            <p class="offer-description"><?php echo esc_html($offer['description']); ?></p>
+                            
+                            <div class="offer-validity">
+                                <i class="fas fa-clock"></i>
+                                <span><?php echo esc_html($offer['validity']); ?></span>
+                            </div>
+                            
+                            <a href="#" class="offer-cta-btn">
+                                <?php echo esc_html($offer['cta_text']); ?>
+                            </a>
+                        </div>
+                    </div>
+                    <?php
+                endforeach;
+                
+                if (current_user_can('manage_options')) : ?>
+                    <div class="offer-card admin-notice-card">
+                        <div class="offer-content">
+                            <h3>Manage Your Offers</h3>
+                            <p>These are sample offers. Configure your own special offers in the admin panel.</p>
+                            <a href="<?php echo admin_url('themes.php?page=kingsland-special-offers'); ?>" class="offer-cta-btn">
+                                Configure Offers
+                            </a>
+                        </div>
+                    </div>
+                <?php endif;
+            endif;
+            ?>
+        </div>
+        
+        <!-- Big Group Offers Banner -->
+        <div class="offers-bottom-banner">
+            <h3><?php _e('Bigger Groups, Better Experiences', 'kingsland-holiday'); ?></h3>
+            <p><?php _e('Join our private & shared group packages and connect with fellow travelers while exploring incredible destinations', 'kingsland-holiday'); ?></p>
+            <div class="btn-group">
+                <a href="<?php echo home_url('/packages/'); ?>" class="btn">
+                    <i class="fas fa-users"></i>
+                    <?php _e('Join Group Tours', 'kingsland-holiday'); ?>
+                </a>
+                <a href="<?php echo home_url('/contact/'); ?>" class="btn">
+                    <i class="fas fa-phone"></i>
+                    <?php _e('Contact Us', 'kingsland-holiday'); ?>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section class="why-choose-us">
+    <div class="container">
+        <div class="why-choose-content">
+            <?php 
+            $why_choose_settings = get_option('kingsland_why_choose_us', array(
+                'title' => 'Why Choose Discover India',
+                'subtitle' => 'Experience the difference with our premium travel services and personalized attention',
+                'features' => array(
+                    array(
+                        'icon' => 'fas fa-user-tie',
+                        'title' => 'Expert Local Guides',
+                        'description' => 'Professional guides with deep knowledge of local culture and history'
+                    ),
+                    array(
+                        'icon' => 'fas fa-star',
+                        'title' => 'Premium Accommodations',
+                        'description' => 'Handpicked hotels and resorts for comfort and authentic experiences'
+                    ),
+                    array(
+                        'icon' => 'fas fa-calendar-alt',
+                        'title' => 'Flexible Itineraries',
+                        'description' => 'Customizable tour packages to match your preferences and schedule'
+                    ),
+                    array(
+                        'icon' => 'fas fa-envelope',
+                        'title' => '24/7 Support',
+                        'description' => 'Round-the-clock assistance throughout your journey'
+                    )
+                ),
+                'stats' => array(
+                    array('number' => '25,000+', 'label' => 'Happy Customers'),
+                    array('number' => '15+', 'label' => 'Years Experience'),
+                    array('number' => '98%', 'label' => 'Satisfaction Rate')
+                )
+            ));
+            ?>
+            
+            <h2 class="section-title"><?php echo esc_html($why_choose_settings['title']); ?></h2>
+            <p class="section-subtitle"><?php echo esc_html($why_choose_settings['subtitle']); ?></p>
+            
+            <div class="features-grid">
+                <?php foreach ($why_choose_settings['features'] as $feature) : ?>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="<?php echo esc_attr($feature['icon']); ?>"></i>
+                        </div>
+                        <h3><?php echo esc_html($feature['title']); ?></h3>
+                        <p><?php echo esc_html($feature['description']); ?></p>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            
+            <div class="stats-section">
+                <?php foreach ($why_choose_settings['stats'] as $stat) : ?>
+                    <div class="stat-item">
+                        <div class="stat-number"><?php echo esc_html($stat['number']); ?></div>
+                        <div class="stat-label"><?php echo esc_html($stat['label']); ?></div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            
+            <?php if (current_user_can('manage_options')) : ?>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <a href="<?php echo admin_url('themes.php?page=kingsland-why-choose-us'); ?>" style="color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem;">
+                        <i class="fas fa-edit"></i> <?php _e('Edit Why Choose Us Content', 'kingsland-holiday'); ?>
+                    </a>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section">
+    <div class="container">
+        <div class="testimonials-header">
+            <h2 class="section-title"><?php _e('What Our Travelers Say', 'kingsland-holiday'); ?></h2>
+            <p class="section-subtitle"><?php _e('Real experiences from real travelers who\'ve explored India with us', 'kingsland-holiday'); ?></p>
+            
+            <div class="overall-rating">
+                <div class="rating-stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </div>
+                <span class="rating-text">4.9/5 • 1,200+ Reviews</span>
+            </div>
+        </div>
+        
+        <div class="testimonials-grid">
+            <?php
+            $testimonials = get_option('kingsland_testimonials', array());
+            
+            if (!empty($testimonials)) :
+                foreach ($testimonials as $testimonial) :
+                    if (empty($testimonial['is_active'])) continue;
+                    ?>
+                    <div class="testimonial-card">
+                        <div class="testimonial-header">
+                            <div class="customer-info">
+                                <div class="customer-avatar">
+                                    <?php if (!empty($testimonial['avatar'])) : ?>
+                                        <img src="<?php echo esc_url($testimonial['avatar']); ?>" alt="<?php echo esc_attr($testimonial['name']); ?>">
+                                    <?php else : ?>
+                                        <div class="avatar-placeholder">
+                                            <?php echo esc_html(substr($testimonial['name'], 0, 1)); ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="customer-details">
+                                    <h4 class="customer-name"><?php echo esc_html($testimonial['name']); ?></h4>
+                                    <p class="customer-location"><?php echo esc_html($testimonial['location']); ?></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="testimonial-rating">
+                            <?php for ($i = 1; $i <= 5; $i++) : ?>
+                                <i class="fas fa-star"></i>
+                            <?php endfor; ?>
+                            <span class="tour-name"><?php echo esc_html($testimonial['tour_name']); ?></span>
+                            <span class="tour-date"><?php echo esc_html($testimonial['tour_date']); ?></span>
+                        </div>
+                        
+                        <div class="testimonial-content">
+                            <p><?php echo esc_html($testimonial['review']); ?></p>
+                        </div>
+                    </div>
+                    <?php
+                endforeach;
+            else :
+                // Show sample testimonials
+                $sample_testimonials = array(
+                    array(
+                        'name' => 'Priya Sharma',
+                        'location' => 'Mumbai, India',
+                        'tour_name' => 'Darjeeling Package',
+                        'tour_date' => 'March 2024',
+                        'review' => 'The Darjeeling package was absolutely magical! The sunrise at Tiger Hill was breathtaking, and our guide was incredibly knowledgeable about the local culture and history.',
+                        'avatar' => ''
+                    ),
+                    array(
+                        'name' => 'Rajesh Kumar',
+                        'location' => 'Delhi, India',
+                        'tour_name' => 'Kashmir Valley Tour',
+                        'tour_date' => 'April 2024',
+                        'review' => 'Fantastic service from start to finish! The Kashmir tour exceeded all our expectations. The houseboats, gardens, and mountain views were simply spectacular.',
+                        'avatar' => ''
+                    ),
+                    array(
+                        'name' => 'Meera Patel',
+                        'location' => 'Ahmedabad, India',
+                        'tour_name' => 'Golden Triangle',
+                        'tour_date' => 'February 2024',
+                        'review' => 'The Golden Triangle tour was perfect for our family. Kids loved the elephant ride, and we all were amazed by the Taj Mahal. Highly recommended!',
+                        'avatar' => ''
+                    ),
+                    array(
+                        'name' => 'Amit Singh',
+                        'location' => 'Bangalore, India',
+                        'tour_name' => 'Rajasthan Cultural Tour',
+                        'tour_date' => 'January 2024',
+                        'review' => 'Professional service and excellent itinerary planning. The Rajasthan cultural tour gave us authentic experiences of local traditions and cuisine.',
+                        'avatar' => ''
+                    ),
+                    array(
+                        'name' => 'Sana Khan',
+                        'location' => 'Hyderabad, India',
+                        'tour_name' => 'Kerala Backwaters',
+                        'tour_date' => 'December 2023',
+                        'review' => 'Amazing experience in Kerala! The backwater cruise and spice plantation visits were highlights. Everything was well organized and comfortable.',
+                        'avatar' => ''
+                    ),
+                    array(
+                        'name' => 'Vikram Joshi',
+                        'location' => 'Pune, India',
+                        'tour_name' => 'Himachal Adventure',
+                        'tour_date' => 'May 2024',
+                        'review' => 'The Himachal Pradesh adventure tour was thrilling! Perfect blend of adventure activities and scenic beauty. Will definitely book again.',
+                        'avatar' => ''
+                    )
+                );
+                
+                foreach ($sample_testimonials as $testimonial) :
+                    ?>
+                    <div class="testimonial-card">
+                        <div class="testimonial-header">
+                            <div class="customer-info">
+                                <div class="customer-avatar">
+                                    <div class="avatar-placeholder">
+                                        <?php echo esc_html(substr($testimonial['name'], 0, 1)); ?>
+                                    </div>
+                                </div>
+                                <div class="customer-details">
+                                    <h4 class="customer-name"><?php echo esc_html($testimonial['name']); ?></h4>
+                                    <p class="customer-location"><?php echo esc_html($testimonial['location']); ?></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="testimonial-rating">
+                            <?php for ($i = 1; $i <= 5; $i++) : ?>
+                                <i class="fas fa-star"></i>
+                            <?php endfor; ?>
+                            <span class="tour-name"><?php echo esc_html($testimonial['tour_name']); ?></span>
+                            <span class="tour-date"><?php echo esc_html($testimonial['tour_date']); ?></span>
+                        </div>
+                        
+                        <div class="testimonial-content">
+                            <p><?php echo esc_html($testimonial['review']); ?></p>
+                        </div>
+                    </div>
+                    <?php
+                endforeach;
+                
+                if (current_user_can('manage_options')) : ?>
+                    <div class="testimonial-card admin-notice-card">
+                        <div class="testimonial-content" style="text-align: center;">
+                            <h4>Manage Testimonials</h4>
+                            <p>These are sample testimonials. Configure your own customer reviews in the admin panel.</p>
+                            <a href="<?php echo admin_url('themes.php?page=kingsland-testimonials'); ?>" class="btn-admin">
+                                Configure Testimonials
+                            </a>
+                        </div>
+                    </div>
+                <?php endif;
+            endif;
+            ?>
+        </div>
+        
+        <div class="testimonials-stats">
+            <div class="stat-item">
+                <div class="stat-number">25,000+</div>
+                <div class="stat-label"><?php _e('Happy Customers', 'kingsland-holiday'); ?></div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label"><?php _e('Tour Packages', 'kingsland-holiday'); ?></div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">15+</div>
+                <div class="stat-label"><?php _e('Years Experience', 'kingsland-holiday'); ?></div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">4.9★</div>
+                <div class="stat-label"><?php _e('Average Rating', 'kingsland-holiday'); ?></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Section -->
+<?php if (get_option('page_for_posts')) : ?>
+<section class="blog-section">
+    <div class="container">
+        <h2 class="section-title"><?php _e('Travel Blog', 'kingsland-holiday'); ?></h2>
+        
+        <div class="blog-grid">
+            <?php
+            $blog_posts = new WP_Query(array(
+                'post_type' => 'post',
+                'posts_per_page' => 3,
+            ));
+
+            if ($blog_posts->have_posts()) :
+                while ($blog_posts->have_posts()) : $blog_posts->the_post();
+                    ?>
+                    <article class="blog-card">
+                        <?php if (has_post_thumbnail()) : ?>
+                            <div class="blog-image">
+                                <a href="<?php the_permalink(); ?>">
+                                    <?php the_post_thumbnail('medium'); ?>
+                                </a>
+                            </div>
+                        <?php endif; ?>
+                        
+                        <div class="blog-content">
+                            <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+                            <p class="blog-meta">
+                                <time datetime="<?php echo get_the_date('c'); ?>"><?php echo get_the_date(); ?></time>
+                            </p>
+                            <div class="blog-excerpt">
+                                <?php the_excerpt(); ?>
+                            </div>
+                            <a href="<?php the_permalink(); ?>" class="read-more">
+                                <?php _e('Read More', 'kingsland-holiday'); ?>
+                            </a>
+                        </div>
+                    </article>
+                    <?php
+                endwhile;
+                wp_reset_postdata();
+            endif;
+            ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+
+<!-- ...existing code... -->
+
+
+
+<script>
+// Hero Slider JavaScript
+let currentSlideIndex = 0;
+const slides = document.querySelectorAll('.hero-slide');
+const dots = document.querySelectorAll('.hero-dot');
+const totalSlides = slides.length;
+
+// Only run slider if there are multiple slides
+if (totalSlides > 1) {
+    
+    function showSlide(index) {
+        // Remove active class from all slides and dots
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+        
+        // Add active class to current slide and dot
+        slides[index].classList.add('active');
+        if (dots[index]) {
+            dots[index].classList.add('active');
+        }
+        
+        // Trigger animation for text
+        const heroText = slides[index].querySelector('.hero-text');
+        heroText.style.animation = 'none';
+        setTimeout(() => {
+            heroText.style.animation = 'slideInUp 1s ease-out';
+        }, 50);
+    }
+    
+    function changeHeroSlide(direction) {
+        currentSlideIndex += direction;
+        
+        if (currentSlideIndex >= totalSlides) {
+            currentSlideIndex = 0;
+        } else if (currentSlideIndex < 0) {
+            currentSlideIndex = totalSlides - 1;
+        }
+        
+        showSlide(currentSlideIndex);
+    }
+    
+    function currentHeroSlide(slideNumber) {
+        currentSlideIndex = slideNumber - 1;
+        showSlide(currentSlideIndex);
+    }
+    
+    // Auto-play slider every 6 seconds
+    setInterval(() => {
+        changeHeroSlide(1);
+    }, 6000);
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            changeHeroSlide(-1);
+        } else if (e.key === 'ArrowRight') {
+            changeHeroSlide(1);
+        }
+    });
+    
+    // Touch/swipe support for mobile
+    let startX = 0;
+    let endX = 0;
+    
+    document.querySelector('.hero-slider').addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+    });
+    
+    document.querySelector('.hero-slider').addEventListener('touchend', (e) => {
+        endX = e.changedTouches[0].clientX;
+        handleSwipe();
+    });
+    
+    function handleSwipe() {
+        const swipeThreshold = 50;
+        const diff = startX - endX;
+        
+        if (Math.abs(diff) > swipeThreshold) {
+            if (diff > 0) {
+                // Swipe left - next slide
+                changeHeroSlide(1);
+            } else {
+                // Swipe right - previous slide
+                changeHeroSlide(-1);
+            }
+        }
+    }
+    
+    // Make functions global for button onclick
+    window.changeHeroSlide = changeHeroSlide;
+    window.currentHeroSlide = currentHeroSlide;
+}
+</script>
+
+<?php get_footer(); ?>
