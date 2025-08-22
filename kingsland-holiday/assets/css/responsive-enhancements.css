@@ -1,0 +1,1558 @@
+/*
+ * RESPONSIVE ENHANCEMENTS FOR TOUR PACKAGE PAGE
+ * Comprehensive responsive fixes for all device sizes
+ * Author: Kingsland Holiday Team
+ * Version: 1.0
+ */
+
+/* ===========================================
+   GLOBAL RESPONSIVE IMPROVEMENTS
+   =========================================== */
+
+/* Ensure proper viewport handling */
+html {
+    box-sizing: border-box;
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+}
+
+*, *:before, *:after {
+    box-sizing: inherit;
+}
+
+/* ===========================================
+   HERO SECTION RESPONSIVE FIXES
+   =========================================== */
+
+/* Large Desktop (1440px+) */
+@media (min-width: 1440px) {
+    .kingscss-package-hero-section {
+        height: 70vh;
+        padding: 20px;
+    }
+    
+    .kingscss-hero-container {
+        max-width: 1400px;
+        grid-template-columns: 1fr 450px;
+        gap: 50px;
+        height: 60vh;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 450px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 30px;
+        width: 100%;
+    }
+}
+
+/* Standard Desktop (1200px-1439px) */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    .kingscss-package-hero-section {
+        height: 68vh;
+        padding: 15px;
+    }
+    
+    .kingscss-hero-container {
+        max-width: 1200px;
+        grid-template-columns: 1fr 420px;
+        gap: 40px;
+        height: 58vh;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 420px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 25px;
+        width: 100%;
+    }
+}
+
+/* Medium Desktop (1024px-1199px) */
+@media (min-width: 1024px) and (max-width: 1199px) {
+    .kingscss-package-hero-section {
+        height: 65vh;
+        padding: 12px;
+    }
+    
+    .kingscss-hero-container {
+        max-width: 1000px;
+        grid-template-columns: 1fr 380px;
+        gap: 35px;
+        height: 55vh;
+        padding: 0 25px;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 380px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 22px;
+        width: 100%;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.4rem;
+    }
+    
+    .kingscss-price-main {
+        font-size: 2.2rem;
+    }
+}
+
+/* Tablet Landscape (768px-1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 60vh;
+        padding: 10px;
+    }
+    
+    .kingscss-hero-container {
+        max-width: 100%;
+        grid-template-columns: 1fr;
+        gap: 30px;
+        height: auto;
+        padding: 0 20px;
+        min-height: auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 350px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 25px;
+        width: 100%;
+        margin-top: 0;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.5rem;
+        text-align: center;
+    }
+    
+    .kingscss-package-subtitle {
+        text-align: center;
+    }
+    
+    .kingscss-price-section {
+        text-align: center;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+    }
+}
+
+/* Tablet Portrait (600px-767px) */
+@media (min-width: 600px) and (max-width: 767px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 55vh;
+        padding: 8px;
+    }
+    
+    .kingscss-hero-container {
+        max-width: 100%;
+        grid-template-columns: 1fr;
+        gap: 25px;
+        height: auto;
+        padding: 0 15px;
+        min-height: auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        width: 100%;
+        max-width: 450px;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 300px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 20px;
+        width: 100%;
+        margin-top: 0;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.4rem;
+        text-align: center;
+    }
+    
+    .kingscss-package-subtitle {
+        text-align: center;
+        font-size: 1rem;
+    }
+    
+    .kingscss-price-section {
+        text-align: center;
+        padding: 15px;
+    }
+    
+    .kingscss-price-main {
+        font-size: 2rem;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .kingscss-icon-item {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+}
+
+/* Mobile Large (480px-599px) */
+@media (min-width: 480px) and (max-width: 599px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 50vh;
+        padding: 5px;
+    }
+    
+    .kingscss-hero-container {
+        max-width: 100%;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        height: auto;
+        padding: 0 12px;
+        min-height: auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 250px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 18px;
+        width: 100%;
+        margin-top: 0;
+        border-radius: 10px;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.3rem;
+        text-align: center;
+        line-height: 1.3;
+    }
+    
+    .kingscss-package-subtitle {
+        text-align: center;
+        font-size: 0.95rem;
+    }
+    
+    .kingscss-price-section {
+        text-align: center;
+        padding: 12px;
+        margin-bottom: 15px;
+    }
+    
+    .kingscss-price-main {
+        font-size: 1.8rem;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 12px;
+        margin: 12px 0;
+    }
+    
+    .kingscss-icon-item {
+        width: 35px;
+        height: 35px;
+        font-size: 14px;
+    }
+    
+    .kingscss-whatsapp-btn {
+        padding: 14px 18px;
+        font-size: 15px;
+        min-height: 45px;
+    }
+}
+
+/* Mobile Small (320px-479px) */
+@media (min-width: 320px) and (max-width: 479px) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 45vh;
+        padding: 3px;
+    }
+    
+    .kingscss-hero-container {
+        max-width: 100%;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        height: auto;
+        padding: 0 10px;
+        min-height: auto;
+    }
+    
+    .kingscss-hero-left {
+        order: 1;
+    }
+    
+    .kingscss-hero-right {
+        order: 2;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 200px;
+    }
+    
+    .kingscss-hero-booking-card {
+        padding: 15px;
+        width: 100%;
+        margin-top: 0;
+        border-radius: 8px;
+    }
+    
+    .kingscss-package-title {
+        font-size: 1.2rem;
+        text-align: center;
+        line-height: 1.3;
+        margin: 10px 0 8px 0;
+    }
+    
+    .kingscss-package-subtitle {
+        text-align: center;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+    
+    .kingscss-price-section {
+        text-align: center;
+        padding: 10px;
+        margin-bottom: 12px;
+    }
+    
+    .kingscss-price-main {
+        font-size: 1.6rem;
+    }
+    
+    .kingscss-price-details {
+        gap: 6px;
+        margin-bottom: 5px;
+    }
+    
+    .kingscss-price-old {
+        font-size: 13px;
+    }
+    
+    .kingscss-price-off {
+        font-size: 10px;
+        padding: 2px 4px;
+    }
+    
+    .kingscss-price-note {
+        font-size: 11px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-package-icons {
+        justify-content: center;
+        gap: 10px;
+        margin: 10px 0;
+        flex-wrap: wrap;
+    }
+    
+    .kingscss-icon-item {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+        min-width: 32px;
+        min-height: 32px;
+    }
+    
+    .kingscss-whatsapp-btn {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 42px;
+        border-radius: 8px;
+    }
+    
+    .kingscss-availability-badge {
+        padding: 6px 10px;
+        margin-bottom: 10px;
+        font-size: 12px;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    
+    .kingscss-days {
+        font-size: 11px;
+    }
+    
+    .kingscss-status {
+        font-size: 10px;
+        padding: 2px 5px;
+    }
+}
+
+/* ===========================================
+   OVERVIEW SECTION RESPONSIVE FIXES
+   =========================================== */
+
+/* Large Desktop (1440px+) */
+@media (min-width: 1440px) {
+    .kingscss-overview-container {
+        max-width: 1600px;
+        padding: 0 60px;
+        grid-template-columns: 2.5fr 1fr;
+        gap: 60px;
+    }
+    
+    .kingscss-overview-left {
+        padding: 60px;
+        border-radius: 24px;
+    }
+    
+    .kingscss-overview-right {
+        padding: 40px;
+        border-radius: 20px;
+    }
+}
+
+/* Standard Desktop (1200px-1439px) */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    .kingscss-overview-container {
+        max-width: 1400px;
+        padding: 0 50px;
+        grid-template-columns: 2.3fr 1fr;
+        gap: 50px;
+    }
+    
+    .kingscss-overview-left {
+        padding: 50px;
+        border-radius: 22px;
+    }
+    
+    .kingscss-overview-right {
+        padding: 35px;
+        border-radius: 18px;
+    }
+}
+
+/* Medium Desktop (1024px-1199px) */
+@media (min-width: 1024px) and (max-width: 1199px) {
+    .kingscss-overview-container {
+        max-width: 1000px;
+        padding: 0 40px;
+        grid-template-columns: 2.2fr 1fr;
+        gap: 45px;
+    }
+    
+    .kingscss-overview-left {
+        padding: 45px;
+        border-radius: 20px;
+    }
+    
+    .kingscss-overview-right {
+        padding: 30px;
+        border-radius: 16px;
+    }
+}
+
+/* Tablet Landscape (768px-1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .kingscss-overview-container {
+        max-width: 100%;
+        padding: 0 30px;
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+    
+    .kingscss-overview-left {
+        padding: 35px;
+        border-radius: 18px;
+        order: 1;
+    }
+    
+    .kingscss-overview-right {
+        padding: 25px;
+        border-radius: 14px;
+        order: 2;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-title {
+        font-size: 2.2rem;
+        text-align: center;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+}
+
+/* Tablet Portrait (600px-767px) */
+@media (min-width: 600px) and (max-width: 767px) {
+    .kingscss-overview-container {
+        max-width: 100%;
+        padding: 0 25px;
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    .kingscss-overview-left {
+        padding: 30px;
+        border-radius: 16px;
+        order: 1;
+    }
+    
+    .kingscss-overview-right {
+        padding: 22px;
+        border-radius: 12px;
+        order: 2;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-title {
+        font-size: 2rem;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 15px;
+        gap: 12px;
+    }
+}
+
+/* Mobile Large (480px-599px) */
+@media (min-width: 480px) and (max-width: 599px) {
+    .kingscss-overview-container {
+        max-width: 100%;
+        padding: 0 20px;
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+    
+    .kingscss-overview-left {
+        padding: 25px;
+        border-radius: 14px;
+        order: 1;
+    }
+    
+    .kingscss-overview-right {
+        padding: 20px;
+        border-radius: 10px;
+        order: 2;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-title {
+        font-size: 1.8rem;
+        text-align: center;
+        margin-bottom: 18px;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 12px;
+        gap: 10px;
+        border-radius: 8px;
+    }
+    
+    .kingscss-overview-feature span {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+}
+
+/* Mobile Small (320px-479px) */
+@media (min-width: 320px) and (max-width: 479px) {
+    .kingscss-overview-container {
+        max-width: 100%;
+        padding: 0 15px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .kingscss-overview-left {
+        padding: 20px;
+        border-radius: 12px;
+        order: 1;
+    }
+    
+    .kingscss-overview-right {
+        padding: 18px;
+        border-radius: 8px;
+        order: 2;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .kingscss-overview-title {
+        font-size: 1.6rem;
+        text-align: center;
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-overview-features {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .kingscss-overview-feature {
+        padding: 10px;
+        gap: 8px;
+        border-radius: 6px;
+        flex-direction: row;
+        align-items: center;
+    }
+    
+    .kingscss-overview-feature span {
+        font-size: 12px;
+        line-height: 1.3;
+    }
+    
+    .kingscss-overview-feature i {
+        font-size: 14px;
+        margin-top: 0;
+    }
+}
+
+/* ===========================================
+   ITINERARY SECTION RESPONSIVE FIXES
+   =========================================== */
+
+/* Tablet and Mobile Responsive */
+@media (max-width: 1023px) {
+    .kingscss-itinerary-section {
+        padding: 40px 0;
+    }
+    
+    .kingscss-itinerary-day-modern {
+        margin-bottom: 20px;
+    }
+    
+    .kingscss-day-header {
+        padding: 15px;
+        gap: 15px;
+    }
+    
+    .kingscss-day-number {
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+    
+    .kingscss-day-title h3 {
+        font-size: 1.2rem;
+    }
+    
+    .kingscss-day-content {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    .kingscss-itinerary-section {
+        padding: 30px 0;
+    }
+    
+    .kingscss-itinerary-day-modern {
+        margin-bottom: 15px;
+        border-radius: 12px;
+    }
+    
+    .kingscss-day-header {
+        padding: 12px;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .kingscss-day-number {
+        font-size: 13px;
+        padding: 6px 10px;
+        min-width: 60px;
+    }
+    
+    .kingscss-day-title h3 {
+        font-size: 1.1rem;
+        line-height: 1.3;
+    }
+    
+    .kingscss-day-content {
+        padding: 15px;
+    }
+    
+    .kingscss-day-overview h4,
+    .kingscss-day-highlights h4 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+    
+    .kingscss-day-overview p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    
+    .kingscss-day-highlights ul li {
+        font-size: 13px;
+        line-height: 1.4;
+        padding: 6px 0;
+    }
+}
+
+/* ===========================================
+   HOTELS SECTION RESPONSIVE FIXES
+   =========================================== */
+
+@media (max-width: 1023px) {
+    .hotelKings {
+        padding: 40px 0;
+    }
+    
+    .hotelKings .plugin-hotels {
+        gap: 15px;
+        padding: 15px 0;
+    }
+    
+    .hotelKings .plugin-hotel {
+        min-width: 250px;
+    }
+}
+
+@media (max-width: 767px) {
+    .hotelKings {
+        padding: 30px 0;
+    }
+    
+    .hotelKings .plugin-hotels {
+        gap: 12px;
+        padding: 12px 0;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+    }
+    
+    .hotelKings .plugin-hotel {
+        min-width: 220px;
+        scroll-snap-align: start;
+    }
+    
+    .hotelKings .plugin-hotel img {
+        height: 160px;
+    }
+    
+    .hotelKings .plugin-hotel .hotel-info {
+        padding: 12px;
+    }
+    
+    .hotelKings .plugin-hotel h3 {
+        font-size: 16px;
+        margin-bottom: 6px;
+    }
+    
+    .hotelKings .plugin-hotel .hotel-location {
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+    
+    .hotelKings .plugin-hotel .amenities {
+        gap: 4px;
+        margin: 8px 0;
+    }
+    
+    .hotelKings .plugin-hotel .amenities span {
+        font-size: 11px;
+        padding: 1px 6px;
+    }
+}
+
+/* ===========================================
+   INCLUSIONS/EXCLUSIONS RESPONSIVE FIXES
+   =========================================== */
+
+@media (max-width: 1023px) {
+    .section-container {
+        margin: 30px auto;
+        padding: 30px 20px;
+    }
+    
+    .section-container h2 {
+        font-size: 2.2rem;
+        margin-bottom: 30px;
+    }
+    
+    .content-wrapper {
+        gap: 25px;
+        margin-top: 25px;
+    }
+    
+    .column {
+        padding: 25px;
+        border-radius: 12px;
+    }
+}
+
+@media (max-width: 767px) {
+    .section-container {
+        margin: 20px auto;
+        padding: 25px 15px;
+        border-radius: 15px;
+    }
+    
+    .section-container h2 {
+        font-size: 1.8rem;
+        margin-bottom: 25px;
+    }
+    
+    .content-wrapper {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .column {
+        padding: 20px;
+        border-radius: 10px;
+    }
+    
+    .header {
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .header .icon {
+        width: 35px !important;
+        height: 35px !important;
+        font-size: 16px !important;
+    }
+    
+    .header h3 {
+        font-size: 1.3rem;
+    }
+    
+    .column li {
+        padding: 10px 0;
+        padding-left: 25px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+@media (max-width: 480px) {
+    .section-container {
+        margin: 15px auto;
+        padding: 20px 12px;
+        border-radius: 12px;
+    }
+    
+    .section-container h2 {
+        font-size: 1.6rem;
+        margin-bottom: 20px;
+    }
+    
+    .content-wrapper {
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .column {
+        padding: 15px;
+        border-radius: 8px;
+    }
+    
+    .header {
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+    
+    .header .icon {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 14px !important;
+    }
+    
+    .header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .column li {
+        padding: 8px 0;
+        padding-left: 20px;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+}
+
+/* ===========================================
+   FAQ SECTION RESPONSIVE FIXES
+   =========================================== */
+
+@media (max-width: 1023px) {
+    .kingscss-faq-container {
+        padding: 40px 0;
+    }
+    
+    .kingscss-faq-item {
+        margin-bottom: 20px;
+    }
+    
+    .kingscss-faq-question {
+        padding: 18px 20px;
+        font-size: 1.1rem;
+    }
+    
+    .kingscss-faq-answer {
+        padding: 20px;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+}
+
+@media (max-width: 767px) {
+    .kingscss-faq-container {
+        padding: 30px 0;
+    }
+    
+    .kingscss-faq-item {
+        margin-bottom: 15px;
+        border-radius: 10px;
+    }
+    
+    .kingscss-faq-question {
+        padding: 15px 18px;
+        font-size: 1rem;
+        line-height: 1.4;
+    }
+    
+    .kingscss-faq-answer {
+        padding: 15px 18px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+@media (max-width: 480px) {
+    .kingscss-faq-container {
+        padding: 25px 0;
+    }
+    
+    .kingscss-faq-item {
+        margin-bottom: 12px;
+        border-radius: 8px;
+    }
+    
+    .kingscss-faq-question {
+        padding: 12px 15px;
+        font-size: 0.95rem;
+        line-height: 1.3;
+    }
+    
+    .kingscss-faq-answer {
+        padding: 12px 15px;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+}
+
+/* ===========================================
+   POLICIES SECTION RESPONSIVE FIXES
+   =========================================== */
+
+@media (max-width: 1023px) {
+    .policies-grid {
+        gap: 25px;
+        margin: 30px 0;
+    }
+    
+    .policy-card {
+        padding: 25px;
+        border-radius: 15px;
+    }
+    
+    .policy-card h3 {
+        font-size: 1.4rem;
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    .policies-grid {
+        gap: 20px;
+        margin: 25px 0;
+        grid-template-columns: 1fr;
+    }
+    
+    .policy-card {
+        padding: 20px;
+        border-radius: 12px;
+    }
+    
+    .policy-card h3 {
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+    }
+    
+    .policy-content {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    
+    .policy-content table {
+        font-size: 13px;
+    }
+    
+    .policy-content table th,
+    .policy-content table td {
+        padding: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .policies-grid {
+        gap: 15px;
+        margin: 20px 0;
+    }
+    
+    .policy-card {
+        padding: 15px;
+        border-radius: 10px;
+    }
+    
+    .policy-card h3 {
+        font-size: 1.2rem;
+        margin-bottom: 12px;
+    }
+    
+    .policy-content {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    
+    .policy-content table {
+        font-size: 12px;
+    }
+    
+    .policy-content table th,
+    .policy-content table td {
+        padding: 6px;
+    }
+}
+
+/* ===========================================
+   MOBILE TABS RESPONSIVE FIXES
+   =========================================== */
+
+@media (max-width: 767px) {
+    .kingscss-mob-tab-sticky {
+        top: 70px;
+        z-index: 1000;
+    }
+    
+    .kingscss-mobile-tabs {
+        padding: 10px 15px;
+        gap: 8px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .kingscss-tab-item {
+        padding: 10px 16px;
+        font-size: 13px;
+        border-radius: 20px;
+        white-space: nowrap;
+        scroll-snap-align: start;
+        min-width: max-content;
+    }
+}
+
+@media (max-width: 480px) {
+    .kingscss-mob-tab-sticky {
+        top: 65px;
+    }
+    
+    .kingscss-mobile-tabs {
+        padding: 8px 12px;
+        gap: 6px;
+    }
+    
+    .kingscss-tab-item {
+        padding: 8px 14px;
+        font-size: 12px;
+        border-radius: 18px;
+    }
+}
+
+/* ===========================================
+   STICKY PRICE BAR RESPONSIVE FIXES
+   =========================================== */
+
+@media (max-width: 768px) {
+    .sticky-price-bar-mobile {
+        display: flex;
+        padding: 12px 16px;
+        min-height: 70px;
+    }
+    
+    .sticky-price-bar-mobile .main-price-mobile {
+        font-size: 24px;
+    }
+    
+    .sticky-price-bar-mobile .book-now-btn-mobile {
+        padding: 16px 32px;
+        min-width: 160px;
+        border-radius: 40px;
+    }
+    
+    .sticky-price-bar-mobile .btn-text-mobile {
+        font-size: 16px;
+    }
+    
+    .sticky-price-bar-mobile .btn-subtext-mobile {
+        font-size: 12px;
+    }
+    
+    .sticky-price-bar-mobile .price-label-mobile {
+        font-size: 9px;
+        letter-spacing: 0.5px;
+    }
+    
+    .sticky-price-bar-mobile .gst-info-mobile {
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sticky-price-bar-mobile {
+        padding: 10px 14px;
+        min-height: 65px;
+    }
+    
+    .sticky-price-bar-mobile .main-price-mobile {
+        font-size: 22px;
+    }
+    
+    .sticky-price-bar-mobile .book-now-btn-mobile {
+        padding: 14px 28px;
+        min-width: 140px;
+        border-radius: 35px;
+    }
+    
+    .sticky-price-bar-mobile .btn-text-mobile {
+        font-size: 15px;
+    }
+    
+    .sticky-price-bar-mobile .btn-subtext-mobile {
+        font-size: 11px;
+    }
+    
+    .sticky-price-bar-mobile .price-label-mobile {
+        font-size: 8px;
+        letter-spacing: 0.4px;
+    }
+    
+    .sticky-price-bar-mobile .gst-info-mobile {
+        font-size: 7px;
+    }
+}
+
+@media (max-width: 360px) {
+    .sticky-price-bar-mobile {
+        padding: 8px 12px;
+        min-height: 60px;
+    }
+    
+    .sticky-price-bar-mobile .main-price-mobile {
+        font-size: 20px;
+    }
+    
+    .sticky-price-bar-mobile .book-now-btn-mobile {
+        padding: 12px 24px;
+        min-width: 120px;
+        border-radius: 30px;
+    }
+    
+    .sticky-price-bar-mobile .btn-text-mobile {
+        font-size: 14px;
+    }
+    
+    .sticky-price-bar-mobile .btn-subtext-mobile {
+        font-size: 10px;
+    }
+    
+    .sticky-price-bar-mobile .price-label-mobile {
+        font-size: 7px;
+        letter-spacing: 0.3px;
+    }
+    
+    .sticky-price-bar-mobile .gst-info-mobile {
+        font-size: 6px;
+    }
+}
+
+/* ===========================================
+   FLOATING WHATSAPP BUTTON RESPONSIVE FIXES
+   =========================================== */
+
+@media (max-width: 768px) {
+    .floating-whatsapp-btn {
+        bottom: 90px;
+        right: 15px;
+        width: 55px;
+        height: 55px;
+    }
+    
+    .floating-whatsapp-btn i {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .floating-whatsapp-btn {
+        bottom: 85px;
+        right: 12px;
+        width: 50px;
+        height: 50px;
+    }
+    
+    .floating-whatsapp-btn i {
+        font-size: 22px;
+    }
+}
+
+@media (min-width: 769px) {
+    .floating-whatsapp-btn {
+        bottom: 120px;
+        right: 30px;
+        width: 65px;
+        height: 65px;
+    }
+    
+    .floating-whatsapp-btn i {
+        font-size: 30px;
+    }
+}
+
+/* ===========================================
+   CALLBACK MODAL RESPONSIVE FIXES
+   =========================================== */
+
+@media (max-width: 768px) {
+    .callback-modal-content {
+        width: 95%;
+        max-width: 500px;
+        margin: 20px auto;
+        padding: 20px;
+        border-radius: 15px;
+    }
+    
+    .callback-modal-header h3 {
+        font-size: 1.3rem;
+    }
+    
+    .form-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .form-group {
+        width: 100%;
+    }
+    
+    .callback-submit-btn {
+        padding: 15px 25px;
+        font-size: 16px;
+        min-height: 50px;
+    }
+}
+
+@media (max-width: 480px) {
+    .callback-modal-content {
+        width: 98%;
+        margin: 10px auto;
+        padding: 15px;
+        border-radius: 12px;
+    }
+    
+    .callback-modal-header h3 {
+        font-size: 1.2rem;
+    }
+    
+    .form-row {
+        gap: 12px;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-control {
+        padding: 12px 15px;
+        font-size: 14px;
+        border-radius: 8px;
+    }
+    
+    .callback-submit-btn {
+        padding: 12px 20px;
+        font-size: 15px;
+        min-height: 45px;
+    }
+}
+
+/* ===========================================
+   UTILITY CLASSES FOR RESPONSIVE DESIGN
+   =========================================== */
+
+/* Hide elements on specific screen sizes */
+@media (max-width: 767px) {
+    .desktop-only {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .mobile-only {
+        display: none !important;
+    }
+}
+
+/* Responsive text sizing */
+@media (max-width: 480px) {
+    .responsive-text-small {
+        font-size: 0.9rem !important;
+        line-height: 1.4 !important;
+    }
+    
+    .responsive-text-medium {
+        font-size: 1rem !important;
+        line-height: 1.5 !important;
+    }
+    
+    .responsive-text-large {
+        font-size: 1.2rem !important;
+        line-height: 1.4 !important;
+    }
+}
+
+/* Responsive spacing */
+@media (max-width: 480px) {
+    .responsive-padding-small {
+        padding: 10px !important;
+    }
+    
+    .responsive-padding-medium {
+        padding: 15px !important;
+    }
+    
+    .responsive-padding-large {
+        padding: 20px !important;
+    }
+    
+    .responsive-margin-small {
+        margin: 10px !important;
+    }
+    
+    .responsive-margin-medium {
+        margin: 15px !important;
+    }
+    
+    .responsive-margin-large {
+        margin: 20px !important;
+    }
+}
+
+/* ===========================================
+   PRINT STYLES
+   =========================================== */
+
+@media print {
+    .kingscss-mob-tab-sticky,
+    .sticky-price-bar-mobile,
+    .floating-whatsapp-btn,
+    .callback-modal,
+    .kingscss-hero-image-controls {
+        display: none !important;
+    }
+    
+    .kingscss-package-hero-section {
+        height: auto;
+        page-break-inside: avoid;
+    }
+    
+    .kingscss-hero-container {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    
+    .kingscss-overview-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    body {
+        padding-top: 0;
+        font-size: 12pt;
+        line-height: 1.4;
+    }
+}
+
+/* ===========================================
+   ACCESSIBILITY IMPROVEMENTS
+   =========================================== */
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .kingscss-package-hero-section {
+        background: #000000;
+        color: #ffffff;
+    }
+    
+    .kingscss-hero-booking-card {
+        border: 2px solid #ffffff;
+        background: #000000;
+        color: #ffffff;
+    }
+    
+    .kingscss-overview-left,
+    .kingscss-overview-right {
+        border: 2px solid #000000;
+        background: #ffffff;
+        color: #000000;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .kingscss-package-hero-section::after,
+    .kingscss-best-selling-badge,
+    .floating-whatsapp-btn,
+    .kingscss-hero-image-container:hover,
+    .kingscss-overview-left:hover {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* ===========================================
+   TOUCH DEVICE OPTIMIZATIONS
+   =========================================== */
+
+@media (hover: none) and (pointer: coarse) {
+    .kingscss-image-control-btn,
+    .kingscss-icon-item,
+    .kingscss-tab-item {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .kingscss-whatsapp-btn,
+    .kingscss-callback-btn,
+    .sticky-price-bar-mobile .book-now-btn-mobile {
+        min-height: 48px;
+        -webkit-tap-highlight-color: rgba(0, 123, 255, 0.1);
+        touch-action: manipulation;
+    }
+    
+    .kingscss-hero-image-container:hover,
+    .kingscss-overview-left:hover {
+        transform: none;
+    }
+}
+
+/* ===========================================
+   HIGH DPI DISPLAY SUPPORT
+   =========================================== */
+
+@media (-webkit-min-device-pixel-ratio: 2),
+       (min-resolution: 192dpi) {
+    .kingscss-hero-main-image,
+    .kingscss-best-selling-badge,
+    .kingscss-icon-item {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* ===========================================
+   LANDSCAPE ORIENTATION FIXES
+   =========================================== */
+
+@media (max-width: 768px) and (orientation: landscape) {
+    .kingscss-package-hero-section {
+        height: auto;
+        min-height: 50vh;
+    }
+    
+    .kingscss-hero-container {
+        height: auto;
+        min-height: 45vh;
+    }
+    
+    .kingscss-hero-main-image {
+        height: 200px;
+    }
+    
+    .kingscss-hero-booking-card {
+        margin-top: 15px;
+    }
+    
+    .sticky-price-bar-mobile {
+        bottom: 10px;
+    }
+    
+    .floating-whatsapp-btn {
+        bottom: 80px;
+    }
+}
+
+/* ===========================================
+   END OF RESPONSIVE ENHANCEMENTS
+   =========================================== */
